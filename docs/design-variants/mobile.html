@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>electioninfo — Varianten-Vergleich (mobil)</title>
+<style>
+:root{--ink:#1a1a1a;--red:#d52b1e;--muted:#6b6b6b;--line:#e2e2e2}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);background:#f0f0ee}
+header{background:#1a1a1a;color:#fff;padding:.7rem 1rem;display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between}
+h1{font-size:1.05rem;margin:0;font-weight:600}
+.switch{display:flex;gap:.35rem;flex-wrap:wrap}
+.switch button{border:1px solid #555;background:#2a2a2a;color:#ddd;font:inherit;font-size:.82rem;padding:.3rem .6rem;border-radius:4px;cursor:pointer}
+.switch button.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+#desc{background:#fff;border-bottom:1px solid var(--line);padding:.6rem 1rem;font-size:.86rem;color:var(--muted)}
+#desc b{color:var(--ink)}
+.framebox{background:#d9d9d6;padding:.6rem}
+iframe{width:1400px;height:2000px;border:0;display:block;transform-origin:0 0;background:#fff}
+.hint{text-align:center;font-size:.8rem;color:#777;padding:.5rem}
+</style>
+</head>
+<body>
+<header>
+  <h1>Vote-Seite · 5 Canvas-Varianten</h1>
+  <nav class="switch" id="sw"></nav>
+  <a href="colors.html" style="color:#fff;font-size:.85rem;text-decoration:underline">→Welches Rot?</a>
+</header>
+<p id="desc"></p>
+<div class="framebox" id="box"><iframe id="f" title="Variante"></iframe></div>
+<p class="hint">Klicks im Vorschaubild funktionieren nicht — «voll öffnen» unten im Browser-Adressfeld-Menu. Scrollen im Bild geht.</p>
+<script>
+var V = {
+  E4a: ['E4a schiefer', 'Dunkelste Mittelstufe zwischen E2 und E3: Schiefer-Grau #4d555d, Card steht klar ab.'],
+  E4b: ['E4b stahl', 'Mittleres Kuehlgrau #828b93: genau die Mitte zwischen E2 und E3a.'],
+  E4c: ['E4c beton', 'Helles Mittelgrau #aab3ba: gerade noch deutlich dunkler als E3a.'],
+  E3a: ['E3a hellgrau (kuehl)', 'E2-Rahmen, Canvas heller: kuehles Mittelgrau #dfe3e7, Cut klar zum weissen Inhalt.'],
+  E3b: ['E3b silbern', 'E2-Rahmen, Canvas silbrig-hell #eceef0: ruhigste Stufe, Cut ueber feine Card-Linie.'],
+  E3c: ['E3c warm', 'E2-Rahmen, Canvas warmes Hellgrau #e7e4df: Papier-Anmutung wie srf, weniger kalt.'],
+  E2: ['E2 graphit', 'Weisse Card randlos, direkt am Header und Footer ohne Luecke. Header-Inhalt + Footer in exakt gleicher Breite wie der Content.'],
+  A: ['srf ruhig', 'Warmgrauer Canvas, weisse Card randlos, dunkler Header. Ruhigste Variante: Cut nur ueber Farbe + Leerraum.'],
+  B: ['admin strukturiert', 'Kuehles Grau, weisse Card mit Hairline, eckige Kanten, dunkelblauer Header. Behoerdenschnitt wie admin.ch.'],
+  C: ['schwebende Card', 'Fast-weisser Canvas, weisse Card mit weichem Schatten + Rundung. Cut ueber Tiefe.'],
+  D: ['flach & weiss', 'Weisser Canvas, Cut nur ueber kraeftige 3px-Linien oben/unten. Zeitungslook, minimaler Cut.'],
+  E: ['starker Cut', 'Graphit-Canvas, weisse Card leuchtet darauf. Maximale Trennung.']}
+var f = document.getElementById('f'), sw = document.getElementById('sw'), desc = document.getElementById('desc')
+function fit(){ var w = window.innerWidth - 20; var s = Math.min(1, w/1400); f.style.transform = 'scale('+s+')'; f.style.height = (2000*s)+'px'; document.getElementById('box').style.height = (2000*s+12)+'px' }
+function pick(k){ f.src='variant-'+k+'.html'; desc.innerHTML='<b>'+k+' — '+V[k][0]+':</b> '+V[k][1];
+  [].forEach.call(sw.children, function(b){ b.className = b.dataset.k===k?'on':'' }); location.hash=k }
+Object.keys(V).forEach(function(k){ var b=document.createElement('button'); b.textContent=k; b.dataset.k=k; b.onclick=function(){pick(k)}; sw.appendChild(b) })
+window.addEventListener('resize', fit); fit(); pick((location.hash||'#E2').slice(1) in V ? location.hash.slice(1) : 'E2')
+</script>
+</body>
+</html>

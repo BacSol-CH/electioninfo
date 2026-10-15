@@ -1,0 +1,371 @@
+/* electioninfo.ch — Swiss Red minimalism, no frameworks */
+:root{
+  --red:#B3251E; --red-on-dark:#e8604f; --ink:#1a1a1a; --paper:#fafafa; --line:#e2e2e2; --muted:#6b6b6b;
+  --yes:#1d8a3e; --no:#c62828; --abstain:#8a8a45; --other:#9e9e9e;
+  --maxw:1060px;
+  --section-pin-top:0px; /* Sticky-Versatz: header.top ist nicht fixed/sticky, also 0 */
+}
+*{box-sizing:border-box}
+/* E4a-Chrome: Body = graue Leinwand, main = weisse Karte (bündig unter Header,
+   an Footer anschliessend; kein Radius, kein Schatten) */
+body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);background:#4d555d;line-height:1.45;display:flex;flex-direction:column;min-height:100vh}
+main{flex:1;max-width:var(--maxw);width:100%;margin:0 auto;padding:2.4rem 2.8rem 3rem;background:#fff;border:1px solid #3c434a;border-radius:0;box-shadow:none}
+a{color:var(--red);text-decoration:none}
+a:hover{text-decoration:underline}
+h1{font-size:1.6rem;margin:.4em 0 .2em}
+h2{font-size:1.15rem;margin:1.6em 0 .5em;border-bottom:2px solid var(--red);display:inline-block;padding-bottom:.15em}
+.meta{color:var(--muted);font-size:.95rem}
+.hint{font-size:.85rem;color:var(--muted);background:#f1f1f1;padding:.5rem .7rem;border-left:3px solid var(--red)}
+
+/* E4a-Chrome: full-bleed dunkler Balken, innerer Inhalt im 1060px-Track */
+header.top{background:#16191c;color:#fff;padding:.6rem 1rem;padding-inline:max(1rem,calc((100% - var(--maxw))/2));display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;justify-content:space-between}
+header.top .brand{color:#fff;font-size:1.25rem;letter-spacing:-.5px;display:flex;align-items:center;gap:.5rem}
+header.top .brand .wappen{display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
+/* .ch-Akzent auf dunklem Kopf: helleres Rot (--red #B3251E hätte hier nur 3.48:1) */
+header.top .brand b{color:var(--red-on-dark)}
+header.top nav a{color:#ddd;margin-left:1.1rem;font-size:.95rem}
+header.top nav a.cta{background:var(--red);color:#fff;padding:.35rem .8rem;border-radius:3px}
+header.top nav a:hover{text-decoration:none;opacity:.85;color:var(--red-on-dark)}
+header.top .brand{text-decoration:none}
+/* Unterstreichung im <span>, nicht im flex-Link: sonst ist jedes Flex-Item
+   (electioninfo / .ch) eine eigene Box und die Linie hat eine Lücke. */
+header.top .brand .bname{text-decoration:none}
+header.top .brand:hover .bname{text-decoration:underline;text-decoration-skip-ink:none;text-underline-offset:3px}
+/* Bug-Fix (E4a): der Balken war max-width:var(--maxw) — er muss über die ganze
+   Viewport-Breite gehen; nur sein Inhalt sitzt im 1060px-Track. */
+footer.bot{background:#16191c;color:#fff;border-top:0;font-size:.8rem;margin:0;padding:1.4rem 1rem;padding-inline:max(1rem,calc((100% - var(--maxw))/2))}
+footer.bot a{color:#fff;text-decoration:underline}
+footer.bot p{margin:0}
+
+.hero{padding:1.5rem 0 .5rem}
+.hero h1{font-size:2.1rem;margin-bottom:.2em}
+.hero .lead{max-width:46em;font-size:1.08rem;color:#444}
+.btn.big,.bigbtn{display:inline-block;background:var(--red);color:#fff;border:0;padding:.6rem 1.2rem;font-size:1.05rem;cursor:pointer;border-radius:4px;text-decoration:none}
+.btn.big:hover,.bigbtn:hover{opacity:.9;text-decoration:none}
+
+section.stats{display:flex;gap:2rem;flex-wrap:wrap;margin:1.5rem 0;padding:1rem 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+section.stats div{display:flex;flex-direction:column}
+section.stats b{font-size:1.8rem;color:var(--red)}
+table.stats td{text-align:center;padding:0 1.4rem}
+table.stats b{display:block;font-size:1.5rem;color:var(--red)}
+table.stats span{color:var(--muted);font-size:.85rem}
+
+table.list{width:100%;border-collapse:collapse;margin:.6rem 0;font-size:.93rem}
+table.list th{text-align:left;border-bottom:2px solid var(--ink);padding:.45rem .5rem;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+table.list td{border-bottom:1px solid var(--line);padding:.45rem .5rem;vertical-align:top}
+table.list tr:hover td{background:#f4f2ef}
+
+.badge{display:inline-block;padding:.08rem .55rem;border-radius:3px;font-size:.8rem;color:#fff;white-space:nowrap}
+.badge.yes{background:var(--yes)} .badge.no{background:var(--no)} .badge.abstain{background:var(--abstain)} .badge.other{background:var(--other)}
+.badge.cat{background:var(--red);font-weight:600;letter-spacing:.02em}
+.badge.topic{background:#e0f2fe;color:#075985;font-weight:500}
+.badge.pv{background:#fde8e6;color:#8f1d14;border:1px solid var(--red);font-weight:600}
+/* Ratsagnostische Vote-Seite (Ticket 03): Aggregat-Badge, Kammer-Anker, Kopf-Zusatz */
+.badge.agg{font-weight:600}
+.badge.uneins{background:#b45309}
+/* Vote-Katalog, beide Kammern (Ticket 04, D7): Mini-Kammer-Schilder pro Zeile */
+.badge.ch{padding:.05rem .34rem;font-size:.62rem;font-weight:600;vertical-align:.1em}
+/* T01 (08.09.): Folge-Anteil der Delegation neben dem Parteilinie-Badge (Parteiseite) */
+.pline-follow{white-space:nowrap;font-weight:600}
+.badge.ch-nr{background:var(--red)}
+.badge.ch-sr{background:#1f2937}
+p.aggregate{margin:.35rem 0 0}
+p.chambertabs{margin:.6rem 0 0}
+a.chtab{display:inline-block;margin-right:.6rem;font-weight:600;text-decoration:none}
+/* Kammer-Segmente auf /politicians (Fix-Ticket 5): aktives Segment = Tinte statt
+   Rot, Unterstreichung in Rot — wie die parteiseitigen Kopfton-Lineale, kein JS. */
+a.chtab.on{color:var(--ink);border-bottom:2px solid var(--red)}
+.chamberhead-meta{font-size:.8rem;font-weight:400;color:var(--muted)}
+/* Item 9 (Fix-Board): SR-Zeile unter der NR-Zeile — klein, nicht fett */
+p.chamberline{margin:.15rem 0 0}
+p.chamberline small{font-size:.82rem;font-weight:400}
+.fassungsdissens p{margin:.2rem 0}
+/* Parteikopf (Ticket 07): Hintergrund = offizielle Parteifarbe, Textfarbe
+   (hell/dunkel) wird serverseitig per Kontrast-Berechnung gesetzt (color_text_on). */
+h1.partyhead{display:inline-block;padding:.25rem .8rem;border-radius:6px}
+h1.partyhead small{font-size:.9rem;font-weight:400;opacity:.85}
+/* Fraktions-Badge als reines Personen-Attribut; Farbe = offizielle Fraktionsfarbe */
+.badge.fac{text-decoration:none;font-weight:500}
+table.list tr.total td{border-top:2px solid var(--ink);background:transparent}
+a:hover>.badge.topic{background:#bae6fd}
+.summary{background:#fff;border:1px solid var(--line);border-left:4px solid var(--red);padding:.8rem 1.1rem;margin:1rem 0;font-size:.95rem}
+.summary .catbadge{margin:0 0 .4rem}
+.summary p:last-child{margin:0}
+.dot{display:inline-block;width:.75em;height:.75em;border-radius:50%;margin-right:.3em;border:1px solid rgba(0,0,0,.15)}
+
+.filters,.search{background:#fff;border:1px solid var(--line);padding:.6rem .8rem;margin:.8rem 0;display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;font-size:.9rem}
+.filters select,.search input{padding:.25rem .4rem;border:1px solid var(--line);border-radius:3px;font:inherit}
+.filters button,.search button{padding:.25rem .9rem;border:0;background:var(--ink);color:#fff;border-radius:3px;cursor:pointer;font:inherit}
+.filters .reset{font-size:.85rem;margin-left:.3rem}
+/* M-B (Befund M5, 18.09): Radio-Touch-Ziel 44px (WCAG 2.5.5 / HIG) ohne
+   optische Aufblähung der Bar — transparentes Padding über ein ::before-
+   Overlay (erstreckt die Trefferfläche auf 44px Höhe, ändert aber weder
+   Zeilenhöhe noch Rhythmus; ein Label-Klick triggert ohnehin sein Radio). */
+label.radio{display:inline;position:relative}
+label.radio::before{content:"";position:absolute;top:50%;left:-.3rem;right:-.3rem;
+  height:44px;min-height:44px;transform:translateY(-50%)}
+
+.pager{margin:1rem 0;font-size:.9rem;color:var(--muted)}
+.pager a{margin:0 .4rem}
+
+.bargroups{table-layout:fixed}
+.bargroups td{border:none;padding:.2rem .5rem}
+.bargroups td:first-child{width:16rem;overflow:hidden;text-overflow:ellipsis}
+.barcell{width:100%}
+.barcell .b{display:inline-block;height:.9rem;vertical-align:middle}
+.b.yes{background:var(--yes)} .b.no{background:var(--no)} .b.abstain{background:var(--abstain)}
+
+.votebox{background:#fff;border:1px solid var(--line);border-top:4px solid var(--red);padding:1.2rem;margin:1rem 0}
+.btnrow{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:.8rem}
+.bigbtn.yes{background:var(--yes)} .bigbtn.no{background:var(--no)} .bigbtn.abstain{background:var(--abstain)} .bigbtn.skip{background:#5f6368;color:#fff}
+.bigbtn.evaluate{background:var(--ink);font-weight:600}
+.bigbtn.cur{outline:3px solid var(--ink);outline-offset:2px}
+form.inl{display:inline}
+button.sort{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0;text-decoration:underline}
+progress{width:100%;height:.55rem;accent-color:var(--red);margin:.5rem 0}
+.linkbtn{background:none;border:0;padding:0;margin:0;font:inherit;color:var(--red);cursor:pointer;text-decoration:none}
+.linkbtn:hover{text-decoration:underline}
+
+.twocol{columns:2;column-gap:2.5rem}
+
+/* Einklapp-Texte (kein JS: checkbox-Trick) */
+.collapse input[type=checkbox]{display:none}
+.collapse .long{display:none}
+.collapse input:checked~.short{display:none}
+.collapse input:checked~.long{display:block}
+.collapse label.more{color:var(--red);cursor:pointer;font-weight:600;white-space:nowrap}
+.collapse label.more:hover{text-decoration:underline}
+details>summary{cursor:pointer;color:var(--muted);font-size:.85rem;text-transform:uppercase;letter-spacing:.04em;margin-bottom:.3em}
+details[open]>summary{color:var(--red)}
+/* M-C (M6): lange erltext-Waende kommen geklappt in diesem details-Wrapper —
+   Rahmen/Marker wie die bestehenden Erlaeuterungs-Dreiecke (.erl-summary
+   details), damit kein neuer Rhythmus entsteht. Summary traegt ein Wort. */
+details.erl-collapse{margin:.4rem 0 .8rem;padding-left:.65rem;border-left:3px solid var(--line)}
+details.erl-collapse[open]{border-left-color:var(--red)}
+details.erl-collapse .erltext{margin:.2rem 0 .55rem}
+details.erl-collapse .erltext:last-child{margin-bottom:0}
+details.erl-collapse .erlitems{margin:.2rem 0 .55rem;padding-left:1.15em}
+/* M-C (M8): table.eval ist immer intern scrollbar (Zeile oben) — die Kante
+   darf also immer stehen; der bisherige Background-Fade wurde von den
+   Zell-Hintergründen übermalt (Befund: «ohne Affordanz»). */
+table.eval{
+  border-right:14px solid transparent;
+  border-image:linear-gradient(to left,rgba(0,0,0,.13),rgba(0,0,0,0)) 1 / 14px}
+/* D-2-Faltung: Filter-Bars hinter details — die Bar-Formulare selbst behalten
+   ihren Rahmen; nur der Ausschnitt-Abstand stammt vom details. */
+details.filter-collapse{margin:.8rem 0}
+details.filter-collapse>summary{margin-bottom:.4em}
+details.filter-collapse form.filters{margin:0}
+/* Item 10 (Fix-Board): Erläuterungs-Block auf der Vote-Seite. Kurz-Schicht
+   (fetter Text) + Dreiecke (details/summary, browser-Marker bleibt) für die
+   amtlichen Wortlaute. Kopfzeilen wie die Abschnitts-Typografie der Liste:
+   klein, uppercase, gedämpft — kein neuer Rhythmus, keine neuen Farben. */
+.erl-summary .erlhead{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:.9rem 0 .15rem}
+.erl-summary .erlhead:first-child{margin-top:0}
+.erl-summary .erlshort{margin:0 0 .3rem}
+.erl-summary details{margin:0 0 .55rem;padding-left:.65rem;border-left:3px solid var(--line)}
+.erl-summary details[open]{border-left-color:var(--red)}
+.erl-summary details:last-child{margin-bottom:0}
+/* T09 (Pkt.4): Expanded-Text ist jetzt ein <p>-Gefuege (erl_render_text) —
+   Absaetze brauchen Unterabstand, Aufzaehlungen Einzug. */
+.erl-summary .erltext{margin:.2rem 0 .55rem}
+.erl-summary .erltext:last-child{margin-bottom:0}
+.erl-summary .erlitems{margin:.2rem 0 .55rem;padding-left:1.15em}
+.erl-summary .erlitems li{margin:0 0 .3rem}
+/* UX-09e U-A P3: Zusammenfassung ist nie mehr gefaltet — die
+   Erläuterungs-Zwischenköpfe («In Kürze/Im Detail — Erläuterungen des
+   Bundesrates») sind jetzt kleine uppercase-Zeilen wie .erlhead; der
+   biz_summary-Lede (Nicht-PV + PV-Fallback) braucht nur Rand-Verhalten. */
+.erl-summary .erllabel{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:.9rem 0 .15rem}
+.erl-summary .bizlede{margin:0 0 .3rem}
+/* UX-09e U-A P1: Parteistimmen-Tabelle — Zahlenkolonnen rechtsbündig,
+   Kopfzeile schmal; ansonsten Schweizer-Behörden-Look via table.list. */
+table.partystims th.num,table.partystims td.num{text-align:right;white-space:nowrap}
+table.partystims td.num{font-variant-numeric:tabular-nums}
+/* FIX-01 Nit: .erl-source/.erl-flipnote waren dead code — das Markup nutzt
+   durchgängig class="hint" (Achsen-Hint, Quellenband); die Regel wurde nie
+   getroffen. Konsistenzentscheid: Klassen löschen, Markup bleibt. */
+
+/* Sortierbare Tabellenkopf-Zellen */
+table.list th a.sort{color:inherit;text-decoration:none;text-transform:inherit;letter-spacing:inherit;font-size:inherit}
+table.list th a.sort:hover{color:var(--red)}
+table.list th .arr{font-size:.85em;opacity:.7}
+.matchrow{padding:.35rem 0;border-bottom:1px solid var(--line);break-inside:avoid;font-size:.95rem}
+.matchpct{display:inline-block;min-width:3.4em;font-weight:600;color:var(--red)}
+
+/* Feedback #9: die Auswertungstabelle ist breit (Themen-Spalten) — ohne internen
+   Scrollen überrollt sie den Body und der Header wandert beim seitlichen Scrollen mit.
+   Immer intern scrollbar, nicht nur auf Mobil. */
+table.eval{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+table.eval th:first-child,table.eval td:first-child{position:sticky;left:0;background:#fff;z-index:1}
+/* M-C (M8): table.eval ist immer intern scrollbar (Zeile oben) — die Kante
+   darf also immer stehen; der bisherige Background-Fade wurde von den
+   Zell-Hintergründen übermalt (Befund: «ohne Affordanz»). */
+table.eval{
+  border-right:14px solid transparent;
+  border-image:linear-gradient(to left,rgba(0,0,0,.13),rgba(0,0,0,0)) 1 / 14px}
+@media(max-width:700px){.twocol{columns:1}header.top{flex-direction:column;align-items:flex-start}
+ /* Tabellen seitlich scrollbar statt Seitenausdehnung (block + overflow-x) */
+ table.list{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+ table.bargroups{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+ /* M-C (M8): Wisch-Affordanz rein visuell (kein Text) — Gradient-Kante rechts
+    am Scroll-Viewport. border-image statt background: der alte background-
+    Fade («Scroll-Hinweis (Fleet Marisa)») lag HINTER den Zell-Hintergründen
+    (Zebra/hover/:nth-child td) und war damit unsichtbar — genau der Befund
+    «Tabellen bis 884px mit Wischen ohne Affordanz». border-image malt auf
+    die Table-Ebene selbst und überlebt die td-Deckung; da display:block das
+    border-collapse auflöst, sitzt die Kante sauber am Rand des Scrollers.
+    Das Signal steht bewusst immer (CSS kennt die Überbreite nicht) — Alpha
+    bleibt dezent. */
+ table.list,table.bargroups{
+  border-right:14px solid transparent;
+  border-image:linear-gradient(to left,rgba(0,0,0,.13),rgba(0,0,0,0)) 1 / 14px}
+ /* Fingertipps: Formular-Steuerelemente mind. 44px hoch */
+ .filters select,.filters input[type=text],.filters button,.search input,.search button{min-height:44px;font-size:1rem}
+ /* M-C (M7): iOS Safari zoomt automatisch in Felder <16px — alle Eingabe-
+    Felder aufs Modell-Font (body erbt 16px), textarea/input inklusive. */
+ textarea,input[type=email],input[type=text],input[type=search],select{font-size:1rem}
+ /* M-C (M8, Home-Befund): die Resultat-Spalte der Home-Tabelle war ~7px
+    abgeschnitten — die erste Spalte (Geschäftstitel mit Langwörtern wie
+    «Massnahmenplan») erzwang via min-content Überbreite (scrollWidth 365 >
+    clientWidth 344), ohne Wisch-Signal sah das wie Abschneiden aus.
+    overflow-wrap:anywhere erlaubt Brechung schon bei der Min-Inhalts-
+    Berechnung: die Tabelle passt in den Viewport, nichts wird abgeschnitten. */
+ table.list td:first-child{overflow-wrap:anywhere}
+}
+
+/* --- Vergleich: Modi + Experten-Tabelle --- */
+.modecards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.2rem;margin:1.5rem 0}
+.modecards form{border:1px solid var(--line);border-radius:8px;padding:1.1rem;background:#fff}
+.modecards h2{margin:0 0 .4rem;font-size:1.05rem}
+.checkpick{display:inline-block;border:1px solid var(--line);border-radius:16px;padding:.25rem .7rem;margin:.2rem;background:#fff;font-size:.92rem}
+.checkpick.dim{opacity:.35}
+.err{color:var(--no);font-weight:600}
+.rb{font-weight:400;margin-right:.4rem;white-space:nowrap}
+.rb input{accent-color:var(--red)}
+.rb-yes input{accent-color:var(--yes)} .rb-no input{accent-color:var(--no)} .rb-ab input{accent-color:var(--abstain)}
+/* Zebra: vor .answered, damit beantwortete Zeilen grün gewinnen; hover (Zeile 42) bleibt drüber */
+table.list tr:nth-child(even):not(.answered) td{background:#faf9f7}
+tr.answered td{background:#f6faf6}
+table.list tr:hover td{background:#f4f2ef}
+.popcell{position:relative}
+.popcb{position:absolute;opacity:0;pointer-events:none}
+.popbtn{cursor:pointer;color:var(--red);border:1px solid var(--red);border-radius:50%;width:1.25rem;height:1.25rem;display:inline-block;text-align:center;line-height:1.15rem;font-size:.8rem;font-weight:700}
+.popbtn:hover{background:var(--red);color:#fff}
+.popbox{display:none;position:absolute;z-index:30;left:1rem;right:1rem;top:1.6rem;background:#fff;border:1px solid var(--line);box-shadow:0 8px 28px rgba(20,35,50,.16);border-radius:8px;padding:1rem;max-height:24rem;overflow:auto;font-size:.92rem}
+.popcb:checked~.popscrim{position:fixed;inset:0;z-index:25;display:block;cursor:default}
+.popcb:checked~.popbox{display:block}
+.popclose{position:absolute;top:.45rem;right:.6rem;cursor:pointer;font-size:1.05rem;line-height:1;color:var(--muted);padding:.25rem .4rem;border-radius:6px}
+.popclose:hover{background:var(--line);color:var(--ink)}
+table.eval th,table.eval td{white-space:nowrap}
+table.eval small{color:var(--muted);font-weight:400}
+.btn.small{padding:.25rem .6rem;font-size:.85rem}
+.poptitle{display:block;color:var(--muted);font-size:.85rem}
+
+/* Ticket 2: Sticky-Sektionstitel. Reines CSS (position:sticky, kein JS) —
+   funktioniert auch ohne JavaScript. Mechanismus: Jeder h2/h3, der direktes
+   Kind von main oder eines section-Elements ist (bei den Vergleichskarten:
+   der Karten-Titel .qcard > h2 — dessen sticky-Kontext ist die Karte, er
+   löst sich also am Kartenende selbst ab), klebt am Seitenanfang (Versatz
+   var(--section-pin-top); header.top scrollt mit, ist nicht fixed, daher 0).
+   Der nächste Titel überdeckt den alten vollständig: gleiche Box-Ebene,
+   späteres DOM-Element malt oben («Unpinning durch die nächste Sektion» —
+   das klassische reine CSS-Muster ohne Wrapper, weil uns die
+   Seiten-Templates der anderen Gruppen hierfür nicht gehören).
+   Die Titel bleiben display:inline-block wie bisher (identische Box, keine
+   Layout-Verschiebung; sticky wirkt auf inline-block, nur nicht auf inline).
+   Ancestor-Kette html > body > main hat kein overflow/transform/filter
+   (geprüft), sticky hängt also am Viewport-Scroller. */
+main > h2,main > section > h2,main > h3,main > section > h3,
+.qcard > h2,#wizintro > h2{
+  position:sticky;top:var(--section-pin-top);z-index:3;
+}
+/* Die deckflächigen Pseudo-Elemente ragen über main hinaus; overflow-x:clip
+   (nicht hidden!) schneidet sie ab, ohne main zum Scroll-Container zu machen —
+   position:sticky bleibt am Viewport verankert. */
+main{overflow-x:clip}
+/* Blickdichte Deckfläche: zwei Streifen hinter dem Text — ::before deckt den
+   Padding-Bereich ab, ::after die Margin-Zone UNTERHALB der roten
+   border-bottom-Linie (die bleibt dadurch sichtbar und textbreit wie bisher).
+   inline-block-Box und Unterlinie bleiben unangetastet: keine
+   Layout-Verschiebung. */
+main > h2::before,main > section > h2::before,main > h3::before,main > section > h3::before,
+.qcard > h2::before,#wizintro > h2::before{
+  content:'';position:absolute;top:0;bottom:0;left:-100vw;right:-100vw;
+  z-index:-1;background:var(--paper);
+}
+main > h2::after,main > section > h2::after,main > h3::after,main > section > h3::after,
+.qcard > h2::after,#wizintro > h2::after{
+  content:'';position:absolute;top:calc(100% + 2px);bottom:-.6em;left:-100vw;right:-100vw;
+  z-index:-1;background:var(--paper);
+}
+/* h3 ohne rote Unterlinie: Streifen startet an der Box, überdeckt die
+   1em UA-Margin */
+main > h3::after,main > section > h3::after{top:100%;bottom:-1.1em}
+.qcard > h2::before,.qcard > h2::after,#wizintro > h2::before,#wizintro > h2::after{background:#fff}
+
+/* Spenden-Seite */
+.spende-qr{text-align:center}
+.spende-qr img{background:#fff;padding:10px;border-radius:8px;border:1px solid #ddd}
+.spende-addr{display:block;word-break:break-all;overflow-wrap:anywhere;max-width:100%;background:#f7f7f7;padding:.7rem;border-radius:6px;font-size:.85rem;line-height:1.5}
+
+/* WIP-Banner (Baustelle-Hinweis, oben auf jeder Seite) — wie Header/Footer im 1060px-Track */
+.wip{background:#fff7e6;border-bottom:1px solid #f0d9a8;color:#5a4416;
+  font-size:.9rem;text-align:center;padding:.45rem 1rem;line-height:1.45;
+  padding-inline:max(1rem,calc((100% - var(--maxw))/2))}
+.wip a{color:#8a5a00;font-weight:600;text-decoration:underline}
+.wip a:hover{color:#5a4416}
+/* E4a-Chrome mobil: Karte randlos, Balken mit fester 1rem-Einrückung */
+@media(max-width:760px){header.top,footer.bot,.wip{padding-inline:1rem}
+ main{margin:0;border-left:0;border-right:0;border-radius:0;padding:1.2rem 1rem 2rem}}
+@media (prefers-color-scheme:dark){
+  /* Content-Karten bleiben hell (kein Dark-Theme für main); nur die Leinwand
+     wird dunkler, damit das #16191c-Chrome nicht von Grau abgesetzt wird. */
+  body{background:#22262a}
+  .wip{background:#2a2415;border-bottom-color:#4a3f22;color:#e8d9b0}
+  .wip a{color:#f0c674}
+}
+
+/* ---------- ANSWER-01 (Feedback #21.5b, BacSol-Wort 14.09 «ja») ----------
+   Klebende Antwortleiste im Wizard (#ansbar, Markup compare.php, Logik
+   compare.js). position:fixed ans untere Viewport-Kante — die Kartenknöpfe
+   sind damit ab dem ersten Bildschirm erreichbar, ohne über den Langtext
+   zu scrollen. Sichtbar steuert allein compare.js über das hidden-Attribut
+   (Solange eine Karte offen ist; weicht dem Footer-Formular «Auswerten»).
+   body.ansbar-on löst währenddessen das I-07-Kleben der offenen Karte auf
+   (#wizard .qcard>form zurück auf normalen Fluss — seine Knöpfe bleiben im
+   DOM und werden aus der Leiste durchgereicht, sichtbar ist nur eine Reihe).
+   Farben: ausschliesslich bestehende Variablen (var(--line), #fff wie die
+   Karten); keine neuen Farbwerte. */
+#ansbar{position:fixed;left:0;right:0;bottom:0;z-index:9;
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem .7rem;
+  padding:.55rem max(1rem,calc((100% - var(--maxw))/2)) calc(.55rem + env(safe-area-inset-bottom));
+  background:#fff;border-top:1px solid var(--line);box-shadow:0 -2px 6px rgba(0,0,0,.08)}
+#ansbar[hidden]{display:none} /* display:flex sonst über das hidden-Attribut siegt */
+#ansbarcount{color:var(--muted);font-size:.95rem;margin-right:auto}
+body.ansbar-on #wizard .qcard>form{visibility:hidden} /* I-07-Streifen ausgeblendet, solange die Leiste zeigt — Layout-Raum bleibt (kein Scroll-Sprung), Knöpfe bleiben im DOM und werden aus der Leiste durchgereicht; visibility:hidden nimmt sie auch aus der Tab-Reihenfolge, die Leisten-Knöpfe sind dran */
+@media(max-width:700px){
+  #ansbar{gap:.4rem}
+  #ansbarcount{flex:1 0 100%;margin-right:0;text-align:center} /* Zähler über die Knopfreihe, Knöpfe bleiben gross (Touch) */
+  #ansbar button{min-height:44px} /* Touch-Ziel (HIG/WCAG 2.5.5) — zurück-Knopf wäre sonst ~31px hoch */
+}
+
+/* M-A (18.09.): Header-Nav <480px. Der 700px-Block stellte header.top auf
+   column; die Nav blieb Inline-Fluss — bei 390px brachen die Links ohne
+   Zeilenabstand um ('Politikerinnen &…' abgeschnitten, Kollision) und waren
+   20-31px hoch. Fix: Nav als Flex mit wrap (saubere Zeilen über row-gap),
+   Touch-Ziele >=44px über min-height+padding (Font bleibt .95rem).
+   Kurz-Labels nur auf Mobile via data-short (Markup: lib.php); der volle Text
+   bleibt DOM-Inhalt, aria-label/title sichern ihn ab — kein neuer Sichttext. */
+@media(max-width:480px){
+  header.top nav{display:flex;flex-wrap:wrap;align-items:stretch;gap:.25rem .3rem;width:100%}
+  header.top nav a{display:inline-flex;align-items:center;justify-content:center;
+    margin-left:0;padding:.55rem .5rem;min-height:44px;white-space:nowrap;border-radius:4px}
+  header.top nav a[data-short]{font-size:0} /* Volltext ausgeblendet ... */
+  header.top nav a[data-short]::before{content:attr(data-short);font-size:.95rem} /* ... Kurz-Label gezeigt (nur <480px) */
+  header.top nav a:hover{background:rgba(255,255,255,.08)}
+  /* CTA dezenter: von der vollen Rot-Fläche zur Geister-Kontur — bleibt >=44px
+     (border-box: der 1px-Rand geht in min-height auf). */
+  header.top nav a.cta{background:transparent;color:var(--red-on-dark);border:1px solid var(--red-on-dark)}
+  header.top nav a.cta:hover{background:rgba(232,96,79,.12)}
+}

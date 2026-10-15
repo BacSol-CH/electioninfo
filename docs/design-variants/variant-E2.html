@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Variante E2 — electioninfo Design-Vergleich</title>
+<style>/* electioninfo.ch — Swiss Red minimalism, no frameworks */
+:root{
+  --red:#d52b1e; --ink:#1a1a1a; --paper:#fafafa; --line:#e2e2e2; --muted:#6b6b6b;
+  --yes:#1d8a3e; --no:#c62828; --abstain:#8a8a45; --other:#9e9e9e;
+  --maxw:1100px;
+  --section-pin-top:0px; /* Sticky-Versatz: header.top ist nicht fixed/sticky, also 0 */
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);background:var(--paper);line-height:1.45}
+main{max-width:var(--maxw);margin:0 auto;padding:1.2rem 1rem 3rem}
+a{color:var(--red);text-decoration:none}
+a:hover{text-decoration:underline}
+h1{font-size:1.6rem;margin:.4em 0 .2em}
+h2{font-size:1.15rem;margin:1.6em 0 .5em;border-bottom:2px solid var(--red);display:inline-block;padding-bottom:.15em}
+.meta{color:var(--muted);font-size:.95rem}
+.hint{font-size:.85rem;color:var(--muted);background:#f1f1f1;padding:.5rem .7rem;border-left:3px solid var(--red)}
+
+header.top{background:var(--ink);color:#fff;padding:.6rem 1rem;display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;justify-content:space-between}
+header.top .brand{color:#fff;font-size:1.25rem;letter-spacing:-.5px;display:flex;align-items:center;gap:.5rem}
+header.top .brand .wappen{display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
+header.top .brand b{color:var(--red)}
+header.top nav a{color:#ddd;margin-left:1.1rem;font-size:.95rem}
+header.top nav a.cta{background:var(--red);color:#fff;padding:.35rem .8rem;border-radius:3px}
+header.top nav a:hover{text-decoration:none;opacity:.85}
+header.top .brand{text-decoration:none}
+/* Unterstreichung im <span>, nicht im flex-Link: sonst ist jedes Flex-Item
+   (electioninfo / .ch) eine eigene Box und die Linie hat eine Lücke. */
+header.top .brand .bname{text-decoration:none}
+header.top .brand:hover .bname{text-decoration:underline;text-decoration-skip-ink:none;text-underline-offset:3px}
+footer.bot{border-top:1px solid var(--line);color:var(--muted);font-size:.8rem;max-width:var(--maxw);margin:2rem auto;padding:1rem}
+
+.hero{padding:1.5rem 0 .5rem}
+.hero h1{font-size:2.1rem;margin-bottom:.2em}
+.hero .lead{max-width:46em;font-size:1.08rem;color:#444}
+.btn.big,.bigbtn{display:inline-block;background:var(--red);color:#fff;border:0;padding:.6rem 1.2rem;font-size:1.05rem;cursor:pointer;border-radius:4px;text-decoration:none}
+.btn.big:hover,.bigbtn:hover{opacity:.9;text-decoration:none}
+
+section.stats{display:flex;gap:2rem;flex-wrap:wrap;margin:1.5rem 0;padding:1rem 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+section.stats div{display:flex;flex-direction:column}
+section.stats b{font-size:1.8rem;color:var(--red)}
+table.stats td{text-align:center;padding:0 1.4rem}
+table.stats b{display:block;font-size:1.5rem;color:var(--red)}
+table.stats span{color:var(--muted);font-size:.85rem}
+
+table.list{width:100%;border-collapse:collapse;margin:.6rem 0;font-size:.93rem}
+table.list th{text-align:left;border-bottom:2px solid var(--ink);padding:.45rem .5rem;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+table.list td{border-bottom:1px solid var(--line);padding:.45rem .5rem;vertical-align:top}
+table.list tr:hover td{background:#f4f2ef}
+
+.badge{display:inline-block;padding:.08rem .55rem;border-radius:3px;font-size:.8rem;color:#fff;white-space:nowrap}
+.badge.yes{background:var(--yes)} .badge.no{background:var(--no)} .badge.abstain{background:var(--abstain)} .badge.other{background:var(--other)}
+.badge.cat{background:var(--red);font-weight:600;letter-spacing:.02em}
+.badge.topic{background:#e0f2fe;color:#075985;font-weight:500}
+.badge.pv{background:#fde8e6;color:#8f1d14;border:1px solid var(--red);font-weight:600}
+/* Ratsagnostische Vote-Seite (Ticket 03): Aggregat-Badge, Kammer-Anker, Kopf-Zusatz */
+.badge.agg{font-weight:600}
+.badge.uneins{background:#b45309}
+/* Vote-Katalog, beide Kammern (Ticket 04, D7): Mini-Kammer-Schilder pro Zeile */
+.badge.ch{padding:.05rem .34rem;font-size:.62rem;font-weight:700;letter-spacing:.03em;vertical-align:.1em}
+.badge.ch-nr{background:var(--red)}
+.badge.ch-sr{background:#1f2937}
+p.aggregate{margin:.35rem 0 0}
+p.chambertabs{margin:.6rem 0 0}
+a.chtab{display:inline-block;margin-right:.6rem;font-weight:600;text-decoration:none}
+/* Kammer-Segmente auf /politicians (Fix-Ticket 5): aktives Segment = Tinte statt
+   Rot, Unterstreichung in Rot — wie die parteiseitigen Kopfton-Lineale, kein JS. */
+a.chtab.on{color:var(--ink);border-bottom:2px solid var(--red)}
+.chamberhead-meta{font-size:.8rem;font-weight:400;color:var(--muted)}
+/* Item 9 (Fix-Board): SR-Zeile unter der NR-Zeile — klein, nicht fett */
+p.chamberline{margin:.15rem 0 0}
+p.chamberline small{font-size:.82rem;font-weight:400}
+.fassungsdissens p{margin:.2rem 0}
+/* Parteikopf (Ticket 07): Hintergrund = offizielle Parteifarbe, Textfarbe
+   (hell/dunkel) wird serverseitig per Kontrast-Berechnung gesetzt (color_text_on). */
+h1.partyhead{display:inline-block;padding:.25rem .8rem;border-radius:6px}
+h1.partyhead small{font-size:.9rem;font-weight:400;opacity:.85}
+/* Fraktions-Badge als reines Personen-Attribut; Farbe = offizielle Fraktionsfarbe */
+.badge.fac{text-decoration:none;font-weight:500}
+table.list tr.total td{border-top:2px solid var(--ink);background:transparent}
+a:hover>.badge.topic{background:#bae6fd}
+.summary{background:#fff;border:1px solid var(--line);border-left:4px solid var(--red);padding:.8rem 1.1rem;margin:1rem 0;font-size:.95rem}
+.summary .catbadge{margin:0 0 .4rem}
+.summary p:last-child{margin:0}
+.dot{display:inline-block;width:.75em;height:.75em;border-radius:50%;margin-right:.3em;border:1px solid rgba(0,0,0,.15)}
+
+.filters,.search{background:#fff;border:1px solid var(--line);padding:.6rem .8rem;margin:.8rem 0;display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;font-size:.9rem}
+.filters select,.search input{padding:.25rem .4rem;border:1px solid var(--line);border-radius:3px;font:inherit}
+.filters button,.search button{padding:.25rem .9rem;border:0;background:var(--ink);color:#fff;border-radius:3px;cursor:pointer;font:inherit}
+.filters .reset{font-size:.85rem;margin-left:.3rem}
+label.radio{display:inline}
+
+.pager{margin:1rem 0;font-size:.9rem;color:var(--muted)}
+.pager a{margin:0 .4rem}
+
+.bargroups{table-layout:fixed}
+.bargroups td{border:none;padding:.2rem .5rem}
+.bargroups td:first-child{width:16rem;overflow:hidden;text-overflow:ellipsis}
+.barcell{width:100%}
+.barcell .b{display:inline-block;height:.9rem;vertical-align:middle}
+.b.yes{background:var(--yes)} .b.no{background:var(--no)} .b.abstain{background:var(--abstain)}
+
+.votebox{background:#fff;border:1px solid var(--line);border-top:4px solid var(--red);padding:1.2rem;margin:1rem 0}
+.btnrow{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:.8rem}
+.bigbtn.yes{background:var(--yes)} .bigbtn.no{background:var(--no)} .bigbtn.abstain{background:var(--abstain)} .bigbtn.skip{background:#5f6368;color:#fff}
+.bigbtn.evaluate{background:var(--ink);font-weight:700}
+.bigbtn.cur{outline:3px solid var(--ink);outline-offset:2px}
+form.inl{display:inline}
+button.sort{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0;text-decoration:underline}
+progress{width:100%;height:.55rem;accent-color:var(--red);margin:.5rem 0}
+.linkbtn{background:none;border:0;padding:0;margin:0;font:inherit;color:var(--red);cursor:pointer;text-decoration:none}
+.linkbtn:hover{text-decoration:underline}
+
+.twocol{columns:2;column-gap:2.5rem}
+
+/* Einklapp-Texte (kein JS: checkbox-Trick) */
+.collapse input[type=checkbox]{display:none}
+.collapse .long{display:none}
+.collapse input:checked~.short{display:none}
+.collapse input:checked~.long{display:block}
+.collapse label.more{color:var(--red);cursor:pointer;font-weight:600;white-space:nowrap}
+.collapse label.more:hover{text-decoration:underline}
+details>summary{cursor:pointer;color:var(--muted);font-size:.85rem;text-transform:uppercase;letter-spacing:.04em;margin-bottom:.3em}
+details[open]>summary{color:var(--red)}
+/* Item 10 (Fix-Board): Erläuterungs-Block auf der Vote-Seite. Kurz-Schicht
+   (fetter Text) + Dreiecke (details/summary, browser-Marker bleibt) für die
+   amtlichen Wortlaute. Kopfzeilen wie die Abschnitts-Typografie der Liste:
+   klein, uppercase, gedämpft — kein neuer Rhythmus, keine neuen Farben. */
+.erl-summary .erlhead{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:.9rem 0 .15rem}
+.erl-summary .erlhead:first-child{margin-top:0}
+.erl-summary .erlshort{margin:0 0 .3rem}
+.erl-summary details{margin:0 0 .55rem;padding-left:.65rem;border-left:3px solid var(--line)}
+.erl-summary details[open]{border-left-color:var(--red)}
+.erl-summary details:last-child{margin-bottom:0}
+.erl-summary .erlpart{font-weight:600;margin:.5rem 0 .1rem}
+.erl-summary .erlpart:first-child{margin-top:0}
+.erl-summary .erltext{margin:.2rem 0 0}
+
+/* Sortierbare Tabellenkopf-Zellen */
+table.list th a.sort{color:inherit;text-decoration:none;text-transform:inherit;letter-spacing:inherit;font-size:inherit}
+table.list th a.sort:hover{color:var(--red)}
+table.list th .arr{font-size:.85em;opacity:.7}
+.matchrow{padding:.35rem 0;border-bottom:1px solid var(--line);break-inside:avoid;font-size:.95rem}
+.matchpct{display:inline-block;min-width:3.4em;font-weight:700;color:var(--red)}
+
+/* Feedback #9: die Auswertungstabelle ist breit (Themen-Spalten) — ohne internen
+   Scrollen überrollt sie den Body und der Header wandert beim seitlichen Scrollen mit.
+   Immer intern scrollbar, nicht nur auf Mobil. */
+table.eval{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+table.eval th:first-child,table.eval td:first-child{position:sticky;left:0;background:#fff;z-index:1}
+@media(max-width:700px){.twocol{columns:1}header.top{flex-direction:column;align-items:flex-start}
+ /* Tabellen seitlich scrollbar statt Seitenausdehnung (block + overflow-x) */
+ table.list{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+ table.bargroups{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+ /* Scroll-Hinweis (Fleet Marisa): rechter Fade = "hier gehts weiter", erste Spalte bleibt stehen */
+ table.list{background:linear-gradient(to right,transparent 85%,rgba(0,0,0,.07))}
+ table.eval{background:linear-gradient(to right,transparent 85%,rgba(0,0,0,.07))}
+ /* Fingertipps: Formular-Steuerelemente mind. 44px hoch */
+ .filters select,.filters input[type=text],.filters button,.search input,.search button{min-height:44px;font-size:1rem}
+}
+
+/* --- Vergleich: Modi + Experten-Tabelle --- */
+.modecards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.2rem;margin:1.5rem 0}
+.modecards form{border:1px solid var(--line);border-radius:8px;padding:1.1rem;background:#fff}
+.modecards h2{margin:0 0 .4rem;font-size:1.05rem}
+.checkpick{display:inline-block;border:1px solid var(--line);border-radius:16px;padding:.25rem .7rem;margin:.2rem;background:#fff;font-size:.92rem}
+.checkpick.dim{opacity:.35}
+.err{color:var(--no);font-weight:600}
+.rb{font-weight:400;margin-right:.4rem;white-space:nowrap}
+.rb input{accent-color:var(--red)}
+.rb-yes input{accent-color:var(--yes)} .rb-no input{accent-color:var(--no)} .rb-ab input{accent-color:var(--abstain)}
+/* Zebra: vor .answered, damit beantwortete Zeilen grün gewinnen; hover (Zeile 42) bleibt drüber */
+table.list tr:nth-child(even):not(.answered) td{background:#faf9f7}
+tr.answered td{background:#f6faf6}
+table.list tr:hover td{background:#f4f2ef}
+.popcell{position:relative}
+.popcb{position:absolute;opacity:0;pointer-events:none}
+.popbtn{cursor:pointer;color:var(--red);border:1px solid var(--red);border-radius:50%;width:1.25rem;height:1.25rem;display:inline-block;text-align:center;line-height:1.15rem;font-size:.8rem;font-weight:700}
+.popbtn:hover{background:var(--red);color:#fff}
+.popbox{display:none;position:absolute;z-index:30;left:1rem;right:1rem;top:1.6rem;background:#fff;border:1px solid var(--line);box-shadow:0 8px 28px rgba(20,35,50,.16);border-radius:8px;padding:1rem;max-height:24rem;overflow:auto;font-size:.92rem}
+.popcb:checked~.popscrim{position:fixed;inset:0;z-index:25;display:block;cursor:default}
+.popcb:checked~.popbox{display:block}
+.popclose{position:absolute;top:.45rem;right:.6rem;cursor:pointer;font-size:1.05rem;line-height:1;color:var(--muted);padding:.25rem .4rem;border-radius:6px}
+.popclose:hover{background:var(--line);color:var(--ink)}
+table.eval th,table.eval td{white-space:nowrap}
+table.eval small{color:var(--muted);font-weight:400}
+.btn.small{padding:.25rem .6rem;font-size:.85rem}
+.poptitle{display:block;color:var(--muted);font-size:.85rem}
+
+/* Ticket 2: Sticky-Sektionstitel. Reines CSS (position:sticky, kein JS) —
+   funktioniert auch ohne JavaScript. Mechanismus: Jeder h2/h3, der direktes
+   Kind von main oder eines section-Elements ist (bei den Vergleichskarten:
+   der Karten-Titel .qcard > h2 — dessen sticky-Kontext ist die Karte, er
+   löst sich also am Kartenende selbst ab), klebt am Seitenanfang (Versatz
+   var(--section-pin-top); header.top scrollt mit, ist nicht fixed, daher 0).
+   Der nächste Titel überdeckt den alten vollständig: gleiche Box-Ebene,
+   späteres DOM-Element malt oben («Unpinning durch die nächste Sektion» —
+   das klassische reine CSS-Muster ohne Wrapper, weil uns die
+   Seiten-Templates der anderen Gruppen hierfür nicht gehören).
+   Die Titel bleiben display:inline-block wie bisher (identische Box, keine
+   Layout-Verschiebung; sticky wirkt auf inline-block, nur nicht auf inline).
+   Ancestor-Kette html > body > main hat kein overflow/transform/filter
+   (geprüft), sticky hängt also am Viewport-Scroller. */
+main > h2,main > section > h2,main > h3,main > section > h3,
+.qcard > h2,#wizintro > h2{
+  position:sticky;top:var(--section-pin-top);z-index:3;
+}
+/* Die deckflächigen Pseudo-Elemente ragen über main hinaus; overflow-x:clip
+   (nicht hidden!) schneidet sie ab, ohne main zum Scroll-Container zu machen —
+   position:sticky bleibt am Viewport verankert. */
+main{overflow-x:clip}
+/* Blickdichte Deckfläche: zwei Streifen hinter dem Text — ::before deckt den
+   Padding-Bereich ab, ::after die Margin-Zone UNTERHALB der roten
+   border-bottom-Linie (die bleibt dadurch sichtbar und textbreit wie bisher).
+   inline-block-Box und Unterlinie bleiben unangetastet: keine
+   Layout-Verschiebung. */
+main > h2::before,main > section > h2::before,main > h3::before,main > section > h3::before,
+.qcard > h2::before,#wizintro > h2::before{
+  content:'';position:absolute;top:0;bottom:0;left:-100vw;right:-100vw;
+  z-index:-1;background:var(--paper);
+}
+main > h2::after,main > section > h2::after,main > h3::after,main > section > h3::after,
+.qcard > h2::after,#wizintro > h2::after{
+  content:'';position:absolute;top:calc(100% + 2px);bottom:-.6em;left:-100vw;right:-100vw;
+  z-index:-1;background:var(--paper);
+}
+/* h3 ohne rote Unterlinie: Streifen startet an der Box, überdeckt die
+   1em UA-Margin */
+main > h3::after,main > section > h3::after{top:100%;bottom:-1.1em}
+.qcard > h2::before,.qcard > h2::after,#wizintro > h2::before,#wizintro > h2::after{background:#fff}
+
+/* Spenden-Seite */
+.spende-qr{text-align:center}
+.spende-qr img{background:#fff;padding:10px;border-radius:8px;border:1px solid #ddd}
+.spende-addr{display:block;word-break:break-all;overflow-wrap:anywhere;max-width:100%;background:#f7f7f7;padding:.7rem;border-radius:6px;font-size:.85rem;line-height:1.5}
+
+/* WIP-Banner (Baustelle-Hinweis, oben auf jeder Seite) */
+.wip{background:#fff7e6;border-bottom:1px solid #f0d9a8;color:#5a4416;
+  font-size:.9rem;text-align:center;padding:.45rem 1rem;line-height:1.45}
+.wip a{color:#8a5a00;font-weight:600;text-decoration:underline}
+.wip a:hover{color:#5a4416}
+@media (prefers-color-scheme:dark){
+  .wip{background:#2a2415;border-bottom-color:#4a3f22;color:#e8d9b0}
+  .wip a{color:#f0c674}
+}
+
+/* === VARIANTE-CHROME === */
+body{background:#23272b;display:flex;flex-direction:column;min-height:100vh}
+.wip{background:#fff7e6;color:#5a4416;border-bottom:1px solid rgba(0,0,0,.08)}
+header.top{background:#16191c;color:#fff}
+header.top nav a:hover{color:#ff6b5e}
+main{flex:1;max-width:1060px;width:100%;background:#ffffff;border:1px solid #3a4046;border-radius:0;
+  box-shadow:none;margin:2.2rem auto;padding:2.4rem 2.8rem 3rem}
+footer.bot{background:#16191c;color:#fff;border-top:0;margin:0;padding:1.4rem 1rem;max-width:none}
+footer.bot a{color:#fff;text-decoration:underline}
+footer.bot p{max-width:1060px;margin:0 auto}
+
+/* --- Mockup-Chrome (in allen Varianten) --- */
+.summary-fold summary{cursor:pointer;padding:.6rem 0;font-weight:600}
+.summary-fold summary::marker{color:var(--red)}
+.foldhint{font-weight:400;color:var(--muted);font-size:.85rem;margin-left:.6rem}
+
+
+main{margin:0 auto;border-radius:0}
+header.top{padding-inline:max(1rem,calc((100% - 1060px)/2))}
+footer.bot{padding-inline:max(1rem,calc((100% - 1060px)/2))}
+footer.bot p{max-width:none;margin:0}
+.wip{padding-inline:max(1rem,calc((100% - 1060px)/2))}
+@media(max-width:760px){header.top,footer.bot,.wip{padding-inline:1rem}}
+
+@media(max-width:760px){main{margin:0;border-left:0;border-right:0;border-radius:0;padding:1.2rem 1rem 2rem}}
+</style></head>
+<body>
+<div class="wip"><b>Baustelle:</b> electioninfo.ch ist ein unabhängiges Projekt in Arbeit. Feedback schreiben — wir lesen es, bauen ein was hilft und löschen die Nachricht anschliessend.</div>
+<header class="top">
+  <a class="brand" href="#"><img class="wappen" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E" width="28" height="28"><span class="bname">electioninfo<b>.ch</b></span></a>
+  <nav><a href="#">Abstimmungen</a> <a href="#">Parteien</a> <a href="#">Politikerinnen &amp; Politiker</a> <a class="cta" href="#">Vergleich starten</a></nav>
+</header>
+<main><h1>Folter als eigener Straftatbestand im Schweizer Strafrecht</h1>
+<p class="meta">
+  <b>20.504</b> · Nationalrat ·
+  2026-06-19 10:16 Uhr ·
+  Sitzung: Sommersession 2026<br>
+  Subjekt: <b>Gesamtabstimmung</b> ·
+  Ja bedeutet: „Antrag der Mehrheit (prolonger jusqu&#039;à die session dété 2028)“, Nein bedeutet: „Antrag der Minderheit Golay (classer l&#039;Initiative)“<br>
+    <span class="badge yes">angenommen</span>
+      132 : 62 : 1 (Ja : Nein : Enthaltung)    — <a href="https://www.parlament.ch/de/ratsbetrieb/suche-curia-vista/geschaeft?AffairId=20.504">Geschäft auf parlament.ch ↗</a>
+  </p>
+<p class="hint">Nicht gezählt: 5 Einträge (abwesend/enthält sich der Stimme gem. Geschäftsordnung). Mehr Ja- als Nein-Stimmen — Vorlage angenommen. Massgebend ist das jeweils erforderliche Mehr der stimmbeteiligten Anwesenden.</p>
+
+
+<div class="summary">
+    <p class="catbadge"><span class="badge cat">Pa. Iv.</span> <small>Parlamentarische Initiative · Eingereicht von: Flach</small></p>
+  <p class="catbadge"><a href="/votes?topic=Internationale+Politik"><span class="badge topic">Internationale Politik</span></a> <a href="/votes?topic=Europapolitik"><span class="badge topic">Europapolitik</span></a> <a href="/votes?topic=Strafrecht"><span class="badge topic">Strafrecht</span></a> <a href="/votes?topic=Internationales+Recht"><span class="badge topic">Internationales Recht</span></a> <a href="/votes?topic=Menschenrechte"><span class="badge topic">Menschenrechte</span></a> </p>
+    </div>
+
+<h2>So haben die Parteien gestimmt</h2>
+<table class="list bargroups">
+<tr>
+  <td style="white-space:nowrap">    <a href="/partei/SVP" title="Parteiseite"><span class="dot" style="background:#005E29"></span></a>    <b><a href="/partei/SVP">SVP</a></b> <small>Schweizerische Volkspartei · 62 Stimmen</small></td>
+  <td class="barcell">
+    <span class="b yes" style="width:0%"></span><span class="b abstain" style="width:0%"></span><span class="b no" style="width:93.5%"></span>
+    <small>0J / 58N / 0E</small>
+  </td>
+</tr>
+<tr>
+  <td style="white-space:nowrap">    <a href="/partei/SP" title="Parteiseite"><span class="dot" style="background:#D0274E"></span></a>    <b><a href="/partei/SP">SP</a></b> <small>Sozialdemokratische Partei der Schweiz · 41 Stimmen</small></td>
+  <td class="barcell">
+    <span class="b yes" style="width:66.1%"></span><span class="b abstain" style="width:0%"></span><span class="b no" style="width:0%"></span>
+    <small>41J / 0N / 0E</small>
+  </td>
+</tr>
+<tr>
+  <td style="white-space:nowrap">    <a href="/partei/Mitte" title="Parteiseite"><span class="dot" style="background:#888"></span></a>    <b><a href="/partei/M-E">Die Mitte</a></b> <small>Die Mitte · 29 Stimmen</small></td>
+  <td class="barcell">
+    <span class="b yes" style="width:46.8%"></span><span class="b abstain" style="width:0%"></span><span class="b no" style="width:0%"></span>
+    <small>29J / 0N / 0E</small>
+  </td>
+</tr>
+<tr>
+  <td style="white-space:nowrap">    <a href="/partei/FDP-Liberale" title="Parteiseite"><span class="dot" style="background:#0094EB"></span></a>    <b><a href="/partei/FDP-Liberale">FDP</a></b> <small>FDP.Die Liberalen · 26 Stimmen</small></td>
+  <td class="barcell">
+    <span class="b yes" style="width:40.3%"></span><span class="b abstain" style="width:1.6%"></span><span class="b no" style="width:0%"></span>
+    <small>25J / 0N / 1E</small>
+  </td>
+</tr>
+<tr>
+  <td style="white-space:nowrap">    <a href="/partei/GR%C3%9CNE" title="Parteiseite"><span class="dot" style="background:#89BA2C"></span></a>    <b><a href="/partei/GR%C3%9CNE">GRÜNE</a></b> <small>GRÜNE Schweiz · 22 Stimmen</small></td>
+  <td class="barcell">
+    <span class="b yes" style="width:35.5%"></span><span class="b abstain" style="width:0%"></span><span class="b no" style="width:0%"></span>
+    <small>22J / 0N / 0E</small>
+  </td>
+</tr>
+<tr>
+  <td style="white-space:nowrap">    <a href="/partei/glp" title="Parteiseite"><span class="dot" style="background:#EE82EE"></span></a>    <b><a href="/partei/glp">glp</a></b> <small>Grünliberale Partei · 11 Stimmen</small></td>
+  <td class="barcell">
+    <span class="b yes" style="width:17.7%"></span><span class="b abstain" style="width:0%"></span><span class="b no" style="width:0%"></span>
+    <small>11J / 0N / 0E</small>
+  </td>
+</tr>
+<tr>
+  <td style="white-space:nowrap">    <a href="/partei/MCG" title="Parteiseite"><span class="dot" style="background:#888"></span></a>    <b><a href="/partei/MCG">MCG</a></b> <small>Mouvement Citoyens Genevois · 2 Stimmen</small></td>
+  <td class="barcell">
+    <span class="b yes" style="width:0%"></span><span class="b abstain" style="width:0%"></span><span class="b no" style="width:8%"></span>
+    <small>0J / 2N / 0E</small>
+  </td>
+</tr>
+<tr>
+  <td style="white-space:nowrap">    <a href="/partei/EVP" title="Parteiseite"><span class="dot" style="background:#888"></span></a>    <b><a href="/partei/EVP">EVP</a></b> <small>Evangelische Volkspartei der Schweiz · 2 Stimmen</small></td>
+  <td class="barcell">
+    <span class="b yes" style="width:8%"></span><span class="b abstain" style="width:0%"></span><span class="b no" style="width:0%"></span>
+    <small>2J / 0N / 0E</small>
+  </td>
+</tr>
+<tr>
+  <td style="white-space:nowrap">    <a href="/partei/EDU" title="Parteiseite"><span class="dot" style="background:#888"></span></a>    <b><a href="/partei/EDU">EDU</a></b> <small>Eidgenössisch-Demokratische Union · 2 Stimmen</small></td>
+  <td class="barcell">
+    <span class="b yes" style="width:0%"></span><span class="b abstain" style="width:0%"></span><span class="b no" style="width:8%"></span>
+    <small>0J / 2N / 0E</small>
+  </td>
+</tr>
+<tr>
+  <td style="white-space:nowrap">    <a href="/partei/Lega" title="Parteiseite"><span class="dot" style="background:#888"></span></a>    <b><a href="/partei/Lega">Lega</a></b> <small>Lega dei Ticinesi · 1 Stimmen</small></td>
+  <td class="barcell">
+    <span class="b yes" style="width:0%"></span><span class="b abstain" style="width:0%"></span><span class="b no" style="width:0%"></span>
+    <small>0J / 0N / 0E</small>
+  </td>
+</tr>
+<tr>
+  <td style="white-space:nowrap">    <a href="/partei/LDP" title="Parteiseite"><span class="dot" style="background:#888"></span></a>    <b><a href="/partei/LDP">LDP</a></b> <small>Liberal-Demokratische Partei · 1 Stimmen</small></td>
+  <td class="barcell">
+    <span class="b yes" style="width:8%"></span><span class="b abstain" style="width:0%"></span><span class="b no" style="width:0%"></span>
+    <small>1J / 0N / 0E</small>
+  </td>
+</tr>
+<tr>
+  <td style="white-space:nowrap">    <a href="/partei/Al" title="Parteiseite"><span class="dot" style="background:#888"></span></a>    <b><a href="/partei/Al">Alternative (ZG)</a></b> <small>Alternative-die Grünen Kanton Zug · 1 Stimmen</small></td>
+  <td class="barcell">
+    <span class="b yes" style="width:8%"></span><span class="b abstain" style="width:0%"></span><span class="b no" style="width:0%"></span>
+    <small>1J / 0N / 0E</small>
+  </td>
+</tr>
+</table>
+<p class="hint">Balkenlänge = Gruppengrösse; Farben = Ja / Enthaltung / Nein. Gruppen = Parteidelegationen der aktuell im Amt stehenden Ratsmitglieder.</p>
+
+<h2>Namentliche Abstimmung (200)</h2>
+<form method="get" class="filters"><input type="hidden" name="p" value="vote"><input type="hidden" name="id" value="36525"><label>Entscheid: <select name="dec"><option value="">Alle</option><option value="1">Ja</option><option value="2">Nein</option><option value="3">Enthaltung</option><option value="x">übrige (abwesend etc.)</option></select></label> <label>Partei: <select name="party"><option value="">Alle</option><option value="0">Die Mitte</option><option value="1">glp</option><option value="2">SVP</option><option value="3">FDP</option><option value="4">GRÜNE</option><option value="5">Lega</option><option value="6">SP</option><option value="7">MCG</option><option value="8">EVP</option><option value="9">EDU</option><option value="10">Alternative (ZG)</option><option value="11">LDP</option></select></label> <label>Kanton: <select name="canton"><option value="">Alle</option><option value="AG">AG</option><option value="AI">AI</option><option value="AR">AR</option><option value="BE">BE</option><option value="BL">BL</option><option value="BS">BS</option><option value="FR">FR</option><option value="GE">GE</option><option value="GL">GL</option><option value="GR">GR</option><option value="JU">JU</option><option value="LU">LU</option><option value="NE">NE</option><option value="NW">NW</option><option value="OW">OW</option><option value="SG">SG</option><option value="SH">SH</option><option value="SO">SO</option><option value="SZ">SZ</option><option value="TG">TG</option><option value="TI">TI</option><option value="UR">UR</option><option value="VD">VD</option><option value="VS">VS</option><option value="ZG">ZG</option><option value="ZH">ZH</option></select></label> <button type="submit">Filtern</button> <a class="reset" href="/vote/36525">Zurücksetzen</a></form><table class="list">
+<tr><th><a class="sort" href="/vote/36525?p=vote&amp;s=name&amp;d=asc">Name <span class="arr">↕</span></a></th>
+<th><a class="sort" href="/vote/36525?p=vote&amp;s=partei&amp;d=asc">Partei <span class="arr">↕</span></a></th>
+<th><a class="sort" href="/vote/36525?p=vote&amp;s=kanton&amp;d=asc">Kanton <span class="arr">↕</span></a></th>
+<th><a class="sort" href="/vote/36525?p=vote&amp;s=entscheid&amp;d=asc">Entscheid <span class="arr">↕</span></a></th></tr>
+<tr>
+  <td><a href="/politician/10803">Cyril Aellen</a></td>
+  <td><span class="dot" style="background:#0094EB"></span> FDP</td>
+  <td>GE</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/10812">Islam Alijaj</a></td>
+  <td><span class="dot" style="background:#D0274E"></span> SP</td>
+  <td>ZH</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4320">Emmanuel Amoos</a></td>
+  <td><span class="dot" style="background:#D0274E"></span> SP</td>
+  <td>VS</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4245">Gerhard Andrey</a></td>
+  <td><span class="dot" style="background:#89BA2C"></span> GRÜNE</td>
+  <td>FR</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4184">Sibel Arslan</a></td>
+  <td><span class="dot" style="background:#89BA2C"></span> GRÜNE</td>
+  <td>BS</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4246">Christine Badertscher</a></td>
+  <td><span class="dot" style="background:#89BA2C"></span> GRÜNE</td>
+  <td>BE</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4058">Jacqueline Badran</a></td>
+  <td><span class="dot" style="background:#D0274E"></span> SP</td>
+  <td>ZH</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/11508">Maya Bally</a></td>
+  <td><span class="dot" style="background:#888"></span> Die Mitte</td>
+  <td>AG</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/10804">Bettina Balmer</a></td>
+  <td><span class="dot" style="background:#0094EB"></span> FDP</td>
+  <td>ZH</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/10818">Nicole Barandun</a></td>
+  <td><span class="dot" style="background:#888"></span> Die Mitte</td>
+  <td>ZH</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4247">Kilian Baumann</a></td>
+  <td><span class="dot" style="background:#89BA2C"></span> GRÜNE</td>
+  <td>BE</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4213">Samuel Bendahan</a></td>
+  <td><span class="dot" style="background:#D0274E"></span> SP</td>
+  <td>VD</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/16109">Rudi Berli</a></td>
+  <td><span class="dot" style="background:#89BA2C"></span> GRÜNE</td>
+  <td>GE</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4102">Kathrin Bertschy</a></td>
+  <td><span class="dot" style="background:#EE82EE"></span> glp</td>
+  <td>BE</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/10816">Dominik Blunschy</a></td>
+  <td><span class="dot" style="background:#888"></span> Die Mitte</td>
+  <td>SZ</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4230">Philipp Matthias Bregy</a></td>
+  <td><span class="dot" style="background:#888"></span> Die Mitte</td>
+  <td>VS</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4315">Florence Brenzikofer</a></td>
+  <td><span class="dot" style="background:#89BA2C"></span> GRÜNE</td>
+  <td>BL</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/10813">Simona Brizzi</a></td>
+  <td><span class="dot" style="background:#D0274E"></span> SP</td>
+  <td>AG</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/16902">Arbër Bullakaj</a></td>
+  <td><span class="dot" style="background:#D0274E"></span> SP</td>
+  <td>SG</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4101">Christine Bulliard-Marbach</a></td>
+  <td><span class="dot" style="background:#888"></span> Die Mitte</td>
+  <td>FR</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/1138">Martin Bäumle</a></td>
+  <td><span class="dot" style="background:#EE82EE"></span> glp</td>
+  <td>ZH</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/10819">Yvonne Bürgin</a></td>
+  <td><span class="dot" style="background:#888"></span> Die Mitte</td>
+  <td>ZH</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/10828">Hasan Candan</a></td>
+  <td><span class="dot" style="background:#D0274E"></span> SP</td>
+  <td>LU</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4070">Martin Candinas</a></td>
+  <td><span class="dot" style="background:#888"></span> Die Mitte</td>
+  <td>GR</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/10817">Isabelle Chappuis</a></td>
+  <td><span class="dot" style="background:#888"></span> Die Mitte</td>
+  <td>VD</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/15304">Clarence Chollet</a></td>
+  <td><span class="dot" style="background:#89BA2C"></span> GRÜNE</td>
+  <td>NE</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4252">Katja Christ</a></td>
+  <td><span class="dot" style="background:#EE82EE"></span> glp</td>
+  <td>BS</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4253">Christophe Clivaz</a></td>
+  <td><span class="dot" style="background:#89BA2C"></span> GRÜNE</td>
+  <td>VS</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4254">Damien Cottier</a></td>
+  <td><span class="dot" style="background:#0094EB"></span> FDP</td>
+  <td>NE</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4219">Brigitte Crottaz</a></td>
+  <td><span class="dot" style="background:#D0274E"></span> SP</td>
+  <td>VD</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4255">Christian Dandrès</a></td>
+  <td><span class="dot" style="background:#D0274E"></span> SP</td>
+  <td>GE</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/14105">Linda De Ventura</a></td>
+  <td><span class="dot" style="background:#D0274E"></span> SP</td>
+  <td>SH</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4190">Marcel Dobler</a></td>
+  <td><span class="dot" style="background:#0094EB"></span> FDP</td>
+  <td>SG</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/16905">Loïc Dobler</a></td>
+  <td><span class="dot" style="background:#D0274E"></span> SP</td>
+  <td>JU</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/10829">Martine Docourt</a></td>
+  <td><span class="dot" style="background:#D0274E"></span> SP</td>
+  <td>NE</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/10815">Regina Durrer-Knobel</a></td>
+  <td><span class="dot" style="background:#888"></span> Die Mitte</td>
+  <td>NW</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/17301">Michèle Dünki-Bättig</a></td>
+  <td><span class="dot" style="background:#D0274E"></span> SP</td>
+  <td>ZH</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4259">Alex Farinelli</a></td>
+  <td><span class="dot" style="background:#0094EB"></span> FDP</td>
+  <td>TI</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4195">Laurence Fehlmann Rielle</a></td>
+  <td><span class="dot" style="background:#D0274E"></span> SP</td>
+  <td>GE</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4077">Olivier Feller</a></td>
+  <td><span class="dot" style="background:#0094EB"></span> FDP</td>
+  <td>VD</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/11505">Giorgio Fonio</a></td>
+  <td><span class="dot" style="background:#888"></span> Die Mitte</td>
+  <td>TI</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4262">Tamara Funiciello</a></td>
+  <td><span class="dot" style="background:#D0274E"></span> SP</td>
+  <td>BE</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/15004">Benoît Gaillard</a></td>
+  <td><span class="dot" style="background:#D0274E"></span> SP</td>
+  <td>VD</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/16804">Laura Gantenbein</a></td>
+  <td><span class="dot" style="background:#89BA2C"></span> GRÜNE</td>
+  <td>SO</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4265">Anna Giacometti</a></td>
+  <td><span class="dot" style="background:#0094EB"></span> FDP</td>
+  <td>GR</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/10807">Simone Gianini</a></td>
+  <td><span class="dot" style="background:#0094EB"></span> FDP</td>
+  <td>TI</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/10809">Nadine Gobet</a></td>
+  <td><span class="dot" style="background:#0094EB"></span> FDP</td>
+  <td>FR</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4267">Corina Gredig</a></td>
+  <td><span class="dot" style="background:#EE82EE"></span> glp</td>
+  <td>ZH</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4083">Jürg Grossen</a></td>
+  <td><span class="dot" style="background:#EE82EE"></span> glp</td>
+  <td>BE</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4214">Niklaus-Samuel Gugger</a></td>
+  <td><span class="dot" style="background:#888"></span> EVP</td>
+  <td>ZH</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4121">Barbara Gysi</a></td>
+  <td><span class="dot" style="background:#D0274E"></span> SP</td>
+  <td>SG</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4268">Greta Gysin</a></td>
+  <td><span class="dot" style="background:#89BA2C"></span> GRÜNE</td>
+  <td>TI</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4094">Lorenz Hess</a></td>
+  <td><span class="dot" style="background:#888"></span> Die Mitte</td>
+  <td>BE</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/11507">Patrick Hässig</a></td>
+  <td><span class="dot" style="background:#EE82EE"></span> glp</td>
+  <td>ZH</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/10820">Jessica Jaccoud</a></td>
+  <td><span class="dot" style="background:#D0274E"></span> SP</td>
+  <td>VD</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4208">Matthias Samuel Jauslin</a></td>
+  <td><span class="dot" style="background:#EE82EE"></span> glp</td>
+  <td>AG</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4331">Marc Jost</a></td>
+  <td><span class="dot" style="background:#888"></span> EVP</td>
+  <td>BE</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4271">Sidney Kamerzin</a></td>
+  <td><span class="dot" style="background:#888"></span> Die Mitte</td>
+  <td>VS</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/10814">Pius Kaufmann</a></td>
+  <td><span class="dot" style="background:#888"></span> Die Mitte</td>
+  <td>LU</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4272">Delphine Klopfenstein Broggini</a></td>
+  <td><span class="dot" style="background:#89BA2C"></span> GRÜNE</td>
+  <td>GE</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4225">Philipp Kutter</a></td>
+  <td><span class="dot" style="background:#888"></span> Die Mitte</td>
+  <td>ZH</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4218">Irène Kälin</a></td>
+  <td><span class="dot" style="background:#89BA2C"></span> GRÜNE</td>
+  <td>AG</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/17201">Miriam Locher</a></td>
+  <td><span class="dot" style="background:#D0274E"></span> SP</td>
+  <td>BL</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4118">Christian Lohr</a></td>
+  <td><span class="dot" style="background:#888"></span> Die Mitte</td>
+  <td>TG</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4327">Raphaël Mahaim</a></td>
+  <td><span class="dot" style="background:#89BA2C"></span> GRÜNE</td>
+  <td>VD</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4275">Vincent Maitre</a></td>
+  <td><span class="dot" style="background:#888"></span> Die Mitte</td>
+  <td>GE</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4197">Min Li Marti</a></td>
+  <td><span class="dot" style="background:#D0274E"></span> SP</td>
+  <td>ZH</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4228">Samira Marti</a></td>
+  <td><span class="dot" style="background:#D0274E"></span> SP</td>
+  <td>BL</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4130">Nadine Masshardt</a></td>
+  <td><span class="dot" style="background:#D0274E"></span> SP</td>
+  <td>BE</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4333">Andreas Meier</a></td>
+  <td><span class="dot" style="background:#888"></span> Die Mitte</td>
+  <td>AG</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4198">Mattea Meyer</a></td>
+  <td><span class="dot" style="background:#D0274E"></span> SP</td>
+  <td>ZH</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4278">Sophie Michaud Gigon</a></td>
+  <td><span class="dot" style="background:#89BA2C"></span> GRÜNE</td>
+  <td>VD</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/10810">Simon Michel</a></td>
+  <td><span class="dot" style="background:#0094EB"></span> FDP</td>
+  <td>SO</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4223">Fabian Molina</a></td>
+  <td><span class="dot" style="background:#D0274E"></span> SP</td>
+  <td>ZH</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4097">Leo Müller</a></td>
+  <td><span class="dot" style="background:#888"></span> Die Mitte</td>
+  <td>LU</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4063">Stefan Müller-Altermatt</a></td>
+  <td><span class="dot" style="background:#888"></span> Die Mitte</td>
+  <td>SO</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/10811">Reto Nause</a></td>
+  <td><span class="dot" style="background:#888"></span> Die Mitte</td>
+  <td>BE</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4222">Nicolò Paganini</a></td>
+  <td><span class="dot" style="background:#888"></span> Die Mitte</td>
+  <td>SG</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/1109">Gerhard Pfister</a></td>
+  <td><span class="dot" style="background:#888"></span> Die Mitte</td>
+  <td>ZG</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4109">Valérie Piller Carrard</a></td>
+  <td><span class="dot" style="background:#D0274E"></span> SP</td>
+  <td>FR</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4280">Léonore Porchet</a></td>
+  <td><span class="dot" style="background:#89BA2C"></span> GRÜNE</td>
+  <td>VD</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4141">Hans-Peter Portmann</a></td>
+  <td><span class="dot" style="background:#0094EB"></span> FDP</td>
+  <td>ZH</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/17101">Barbara Portmann</a></td>
+  <td><span class="dot" style="background:#EE82EE"></span> glp</td>
+  <td>AG</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/3999">Katharina Prelicz-Huber</a></td>
+  <td><span class="dot" style="background:#89BA2C"></span> GRÜNE</td>
+  <td>ZH</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4281">Jon Pult</a></td>
+  <td><span class="dot" style="background:#D0274E"></span> SP</td>
+  <td>GR</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4282">Thomas Rechsteiner</a></td>
+  <td><span class="dot" style="background:#888"></span> Die Mitte</td>
+  <td>AI</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/10823">Estelle Revaz</a></td>
+  <td><span class="dot" style="background:#D0274E"></span> SP</td>
+  <td>GE</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4313">Maja Riniker</a></td>
+  <td><span class="dot" style="background:#0094EB"></span> FDP</td>
+  <td>AG</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4052">Markus Ritter</a></td>
+  <td><span class="dot" style="background:#888"></span> Die Mitte</td>
+  <td>SG</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4220">Benjamin Roduit</a></td>
+  <td><span class="dot" style="background:#888"></span> Die Mitte</td>
+  <td>VS</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/10824">Anna Rosenwasser</a></td>
+  <td><span class="dot" style="background:#D0274E"></span> SP</td>
+  <td>ZH</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/10821">David Roth</a></td>
+  <td><span class="dot" style="background:#D0274E"></span> SP</td>
+  <td>LU</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4284">Marie-France Roth Pasquier</a></td>
+  <td><span class="dot" style="background:#888"></span> Die Mitte</td>
+  <td>FR</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4329">Daniel Ruch</a></td>
+  <td><span class="dot" style="background:#0094EB"></span> FDP</td>
+  <td>VD</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/11506">Farah Rumy</a></td>
+  <td><span class="dot" style="background:#D0274E"></span> SP</td>
+  <td>SO</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4286">Franziska Ryser</a></td>
+  <td><span class="dot" style="background:#89BA2C"></span> GRÜNE</td>
+  <td>SG</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4202">Regine Sauter</a></td>
+  <td><span class="dot" style="background:#0094EB"></span> FDP</td>
+  <td>ZH</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4287">Barbara Schaffner</a></td>
+  <td><span class="dot" style="background:#EE82EE"></span> glp</td>
+  <td>ZH</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4124">Peter Schilliger</a></td>
+  <td><span class="dot" style="background:#0094EB"></span> FDP</td>
+  <td>LU</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4288">Marionna Schlatter</a></td>
+  <td><span class="dot" style="background:#89BA2C"></span> GRÜNE</td>
+  <td>ZH</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/10826">Nina Schläfli</a></td>
+  <td><span class="dot" style="background:#D0274E"></span> SP</td>
+  <td>TG</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/17401">Anna-Béatrice Schmaltz</a></td>
+  <td><span class="dot" style="background:#89BA2C"></span> GRÜNE</td>
+  <td>ZH</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/14809">Ueli Schmezer</a></td>
+  <td><span class="dot" style="background:#D0274E"></span> SP</td>
+  <td>BE</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4060">Daniela Schneeberger</a></td>
+  <td><span class="dot" style="background:#0094EB"></span> FDP</td>
+  <td>BL</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4289">Meret Schneider</a></td>
+  <td><span class="dot" style="background:#89BA2C"></span> GRÜNE</td>
+  <td>ZH</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4040">Elisabeth Schneider-Schneiter</a></td>
+  <td><span class="dot" style="background:#888"></span> Die Mitte</td>
+  <td>BL</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4199">Priska Seiler Graf</a></td>
+  <td><span class="dot" style="background:#D0274E"></span> SP</td>
+  <td>ZH</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4290">Andri Silberschmidt</a></td>
+  <td><span class="dot" style="background:#0094EB"></span> FDP</td>
+  <td>ZH</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4292">Simon Stadler</a></td>
+  <td><span class="dot" style="background:#888"></span> Die Mitte</td>
+  <td>UR</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4312">Bruno Storni</a></td>
+  <td><span class="dot" style="background:#D0274E"></span> SP</td>
+  <td>TI</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/14810">Fabienne Stämpfli</a></td>
+  <td><span class="dot" style="background:#EE82EE"></span> glp</td>
+  <td>BE</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4295">Gabriela Suter</a></td>
+  <td><span class="dot" style="background:#D0274E"></span> SP</td>
+  <td>AG</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/10808">Heinz Theiler</a></td>
+  <td><span class="dot" style="background:#0094EB"></span> FDP</td>
+  <td>SZ</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/10827">Jean Tschopp</a></td>
+  <td><span class="dot" style="background:#D0274E"></span> SP</td>
+  <td>VD</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/10825">Brenda Tuosto</a></td>
+  <td><span class="dot" style="background:#D0274E"></span> SP</td>
+  <td>VD</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4221">Michael Töngi</a></td>
+  <td><span class="dot" style="background:#89BA2C"></span> GRÜNE</td>
+  <td>LU</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/10806">Kris Vietze</a></td>
+  <td><span class="dot" style="background:#0094EB"></span> FDP</td>
+  <td>TG</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4296">Susanne Vincenz-Stauffacher</a></td>
+  <td><span class="dot" style="background:#0094EB"></span> FDP</td>
+  <td>SG</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4142">Beat Walti</a></td>
+  <td><span class="dot" style="background:#0094EB"></span> FDP</td>
+  <td>ZH</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/3912">Christian Wasserfallen</a></td>
+  <td><span class="dot" style="background:#0094EB"></span> FDP</td>
+  <td>BE</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4323">Céline Weber</a></td>
+  <td><span class="dot" style="background:#EE82EE"></span> glp</td>
+  <td>VD</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4194">Laurent Wehrli</a></td>
+  <td><span class="dot" style="background:#0094EB"></span> FDP</td>
+  <td>VD</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4298">Manuela Weichelt</a></td>
+  <td><span class="dot" style="background:#888"></span> Alternative (ZG)</td>
+  <td>ZG</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4057">Cédric Wermuth</a></td>
+  <td><span class="dot" style="background:#D0274E"></span> SP</td>
+  <td>AG</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4305">Priska Wismer-Felder</a></td>
+  <td><span class="dot" style="background:#888"></span> Die Mitte</td>
+  <td>LU</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4318">Sarah Wyss</a></td>
+  <td><span class="dot" style="background:#D0274E"></span> SP</td>
+  <td>BS</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/10851">Andrea Zryd</a></td>
+  <td><span class="dot" style="background:#D0274E"></span> SP</td>
+  <td>BE</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/10822">Ursula Zybach</a></td>
+  <td><span class="dot" style="background:#D0274E"></span> SP</td>
+  <td>BE</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/17404">Andrea de Meuron</a></td>
+  <td><span class="dot" style="background:#89BA2C"></span> GRÜNE</td>
+  <td>BE</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4256">Simone de Montmollin</a></td>
+  <td><span class="dot" style="background:#0094EB"></span> FDP</td>
+  <td>GE</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4257">Jacqueline de Quattro</a></td>
+  <td><span class="dot" style="background:#0094EB"></span> FDP</td>
+  <td>VD</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4324">Patricia von Falkenstein</a></td>
+  <td><span class="dot" style="background:#888"></span> LDP</td>
+  <td>BS</td>
+  <td><span class="badge yes">Ja</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4154">Jean-Luc Addor</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>VS</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4053">Thomas Aeschi</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>ZG</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4090">Céline Amaudruz</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>GE</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/16706">Edgar Bischof</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>AR</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4334">Thomas Bläsi</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>GE</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4156">Michaël Buffat</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>VD</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4158">Thomas Burgherr</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>AG</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4157">Manfred Bühler</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>BE</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/10845">Roman Bürgi</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>SZ</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/10850">Didier Calame</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>NE</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4160">Marcel Dettling</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>SZ</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4229">Mike Egger</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>SG</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4326">Benjamin Fischer</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>ZH</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/10835">Sylvain Freymond</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>VD</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4263">Andreas Gafner</a></td>
+  <td><span class="dot" style="background:#888"></span> EDU</td>
+  <td>BE</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/10848">Walter Gartmann</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>SG</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4266">Benjamin Giezendanner</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>AG</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4161">Andreas Glarner</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>AG</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/14803">Christian Glur</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>AG</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4137">Roger Golay</a></td>
+  <td><span class="dot" style="background:#888"></span> MCG</td>
+  <td>GE</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4319">Michael Graber</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>VS</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4162">Franz Grüter</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>LU</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4310">Lars Guggisberg</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>BE</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4216">Diana Gutjahr</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>TG</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4335">Michael Götte</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>SG</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4236">Martin Haab</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>ZH</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4314">Stefanie Heimgartner</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>AG</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4163">Erich Hess</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>BE</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4317">Alois Huber</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>AG</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/10844">Roman Hug</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>GR</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/3890">Thomas Hurter</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>SH</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/10831">Martin Hübscher</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>ZH</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4164">Christian Imark</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>SO</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/10832">Thomas Knutti</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>BE</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/10836">Nicolas Kolly</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>FR</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4311">Piero Marchesi</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>TI</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4167">Magdalena Martullo-Blocher</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>GR</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4144">Thomas Matter</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>ZH</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4168">Jacques Nicolet</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>VD</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/10840">Yvan Pahud</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>VD</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/10842">Paolo Pamini</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>TI</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/3901">Lukas Reimann</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>SG</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/10801">Christoph Riner</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>AG</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4285">Monika Rüegger</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>OW</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/10852">Hans Jörg Rüegsegger</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>BE</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4234">Therese Schläpfer</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>ZH</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/10843">Pascal Schmid</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>TG</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/10841">Markus Schnyder</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>GL</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4173">Sandra Sollberger</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>BL</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/11404">Daniel Sormanni</a></td>
+  <td><span class="dot" style="background:#888"></span> MCG</td>
+  <td>GE</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4174">Barbara Steinemann</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>ZH</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/10847">Thomas Stettler</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>JU</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/10830">Katja Stettler-Riem</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>BE</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4293">Manuel Strupler</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>TG</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/10849">Vroni Thalmann-Bieri</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>LU</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4175">Mauro Tuena</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>ZH</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4065">Nadja Umbricht Pieren</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>BE</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/10838">Erich Vontobel</a></td>
+  <td><span class="dot" style="background:#888"></span> EDU</td>
+  <td>ZH</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4177">Bruno Walliser</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>ZH</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/10834">Ernst Wandfluh</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>BE</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/10846">Rémy Wyssmann</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>SO</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4051">Thomas de Courten</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>BL</td>
+  <td><span class="badge no">Nein</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4193">Philippe Nantermod</a></td>
+  <td><span class="dot" style="background:#0094EB"></span> FDP</td>
+  <td>VS</td>
+  <td><span class="badge abstain">Enthaltung</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4025">Roland Rino Büchel</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>SG</td>
+  <td><span class="badge other">Hat nicht teilgenommen</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/10833">Nina Fehr Düsel</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>ZH</td>
+  <td><span class="badge other">Hat nicht teilgenommen</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4046">Lorenzo Quadri</a></td>
+  <td><span class="dot" style="background:#888"></span> Lega</td>
+  <td>TI</td>
+  <td><span class="badge other">Hat nicht teilgenommen</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4125">Gregor Rutz</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>ZH</td>
+  <td><span class="badge other">Hat nicht teilgenommen</span></td>
+</tr>
+<tr>
+  <td><a href="/politician/4169">Pierre-André Page</a></td>
+  <td><span class="dot" style="background:#005E29"></span> SVP</td>
+  <td>FR</td>
+  <td><span class="badge other">Die Präsidentin/der Präsident stimmt nicht</span></td>
+</tr>
+</table>
+</main>
+<footer class="bot"><p>Daten: parlament.ch (offizielle Datenschnittstelle) · zuletzt aktualisiert 19.06.2026 09:41 Uhr. Dieses Projekt ist unabhängig und nicht offiziell. · Feedback · Spenden · Datenschutz</p></footer>
+<script>document.querySelectorAll('main details').forEach(function(d){d.classList.add('summary-fold')});</script>
+
+<script>
+/* Nur-Mockup: jeden Abschnitt ausser Parteibalken in <details> falten (default closed),
+   Summary = Abschnittsstitel inkl. Zahlen. Simuliert den geplanten Triangle-Zustand. */
+function fold(){
+  var keep = /^So haben die Parteien/;
+  var hs = document.querySelectorAll('main h2');
+  hs.forEach(function(h2){
+    var t = (h2.textContent || '').replace(/\s+/g,' ').trim();
+    if (keep.test(t)) return;
+    var d = document.createElement('details');
+    var s = document.createElement('summary');
+    s.innerHTML = t + ' <span class="foldhint">aufklappen</span>';
+    d.appendChild(s);
+    var node = h2.nextElementSibling;
+    d.insertBefore(h2.cloneNode(true), null); /* Titel bleibt in der Summary */
+    while (node) {
+      var next = node.nextElementSibling;
+      if (next === null && !node.nextElementSibling) {}
+      d.appendChild(node);
+      node = next;
+      if (node && node.tagName === 'H2') break;
+    }
+    h2.parentNode.replaceChild(d, h2);
+    d.querySelector('h2') && d.querySelector('h2').remove();
+  });
+}
+document.addEventListener('DOMContentLoaded', fold);
+</script>
+
+</body></html>

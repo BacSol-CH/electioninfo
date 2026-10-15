@@ -1,0 +1,39 @@
+# electioninfo.ch
+
+> Übersicht über Schweizer Parlaments- und Volksabstimmungen: Wie haben Nationalrat,
+> Ständerat, Parteien und einzelne Parlamentar:innen abgestimmt — und was sagen die
+> offiziellen Erläuterungen des Bundesrates? Volksabstimmungen werden auf der
+> **Volksfrage-Achse** dargestellt (Ja/Nein zur Vorlage, nicht zur Empfehlung).
+> Keine Cookies, keine Sessions, kein Tracking, keine IP-Logs. Datenquelle: die
+> offiziellen Datenschnittstellen des Schweizer Parlaments (parlament.ch, OData) und
+> des BFS; Erklärungstexte stammen aus den "Erläuterungen des Bundesrates"
+> (bk.admin.ch). Stand: Abstimmungskatalog ab 2023, Volksabstimmungs-Ergebnisse
+> 1972–2026.
+
+## Kernseiten
+
+- [Startseite](https://electioninfo.ch/): Letzte und kommende Abstimmungen im Überblick.
+- [Abstimmungen](https://electioninfo.ch/votes): Durchsuchbarer Katalog aller Rats- und Volksabstimmungen beider Räte, filterbar nach Kammer (`?chamber=NR|SR`), Partei und Ergebnis.
+- [Vergleich](https://electioninfo.ch/compare): Wizard — 16 Fragen beantworten, sehen wer im Parlament ähnlich stimmt. Auch für LLMs: Antworten sind zustandslos via `?s=<base64url>` teilbar.
+- [Parteien](https://electioninfo.ch/parties): Übersicht aller Ratsparteien mit Sitzen und Parteilinie.
+- [Personen](https://electioninfo.ch/politicians): Liste aller Parlamentarier:innen.
+- [Spenden](https://electioninfo.ch/spenden): Monero-only, anonym by design.
+- [Datenschutz](https://electioninfo.ch/privacy): Kurz, ohne Cookies oder Logs.
+
+## Muster für Detail-URLs (alle Pretty URLs, zustandslos GET)
+
+- Einzelabstimmung: `https://electioninfo.ch/vote/<vote_id>` — z.B. `/vote/35949`
+  (Protokoll, Parteien- und Personenstimmen, Volksfrage-Achse, Erläuterungen-Fallzahl).
+- Partei-Seite: `https://electioninfo.ch/partei/<KÜRZEL>` — z.B. `/partei/SVP`, `/partei/SP`.
+- Personenseite: `https://electioninfo.ch/politician/<person_id>` — z.B. `/politician/4051`.
+- Ergebnis einer Volksabstimmung ist in den Vote-Seiten achsenkorrekt beschriftet.
+
+## Hinweis für Agenten
+
+- Seiten sind vollständiges HTML (kein JavaScript nötig zum Lesen; JS erweitert nur den
+  Compare-Wizard um lokalen Komfort).
+- Bei Ratsvoten, die einer Volksabstimmung zugeordnet sind, kann das Protokoll-"Ja" die
+  *Empfehlung* meinen (z.B. "Ja zur Empfehlung, die Initiative abzulehnen"). Diese Seite
+  spiegelt solche Stimmen auf die Volksfrage-Achse und markiert das Protokoll-Ergebnis
+  als "Im Protokoll". Verlasse dich bei Zitaten auf die achsenkorrekte Beschriftung.
+- Einreichung von Feedback: `https://electioninfo.ch/feedback` (Menschenformular).

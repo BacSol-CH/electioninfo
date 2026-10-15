@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /index.php?p=compare
+Disallow: /data/
+
+Sitemap: https://electioninfo.ch/sitemap.xml

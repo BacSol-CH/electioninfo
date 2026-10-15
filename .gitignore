@@ -1,0 +1,9 @@
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/*.db-journal
+/tmp/
+/logs/
+*.log
+__pycache__/
+.scratch/

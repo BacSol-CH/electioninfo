@@ -1,0 +1,285 @@
+[
+  {
+    "page": "home",
+    "block": "Kennzahlen-Kacheln (erfasste Abstimmungen / Politiker)",
+    "location_php_line": "web/pages/home.php:26-31",
+    "current_behavior": "zwei Statistik-Kacheln mit Zahlen + Links, immer sichtbar",
+    "recommendation": "keep-visible",
+    "proposed_summary": null,
+    "severity": "low"
+  },
+  {
+    "page": "home",
+    "block": "Tabelle «Letzte Abstimmungen» (8 Zeilen: Geschäft/Datum/Resultat)",
+    "location_php_line": "web/pages/home.php:34-48",
+    "current_behavior": "flache 3-Spalten-Tabelle, fix 8 Zeilen, immer sichtbar",
+    "recommendation": "keep-visible",
+    "proposed_summary": null,
+    "severity": "low",
+    "note": "Einstiegs-Content der Startseite; 8 Zeilen sind kein Kollapse-Kandidat"
+  },
+  {
+    "page": "votes",
+    "block": "Filter-Bar (8 Gruppen: Kammer, Kategorie, Thema, Resultat, Volksabstimmung, Parteimehrheit, Partei, Sitzung) + Suche",
+    "location_php_line": "web/pages/votes.php:164-178",
+    "current_behavior": "immer sichtbar; Thema-/Sitzungs-/Partei-Dropdowns mit 100+ Optionen — schwerste Filter-Bar ausserhalb vote.php",
+    "recommendation": "collapse-behind-details",
+    "proposed_summary": "«Filter · 3’021 Abstimmungen» + Echo der aktiven Kriterien, z.B. «Filter (3 aktiv: Nationalrat · Thema Europa · angenommen) — 312 Treffer»; ohne aktive Filter: «Filter: Kammer · Kategorie · Thema · Resultat · Volksabstimmung · Partei · Sitzung». Suche-Feld (search_form, Zeile 178) bleibt ausserhalb ausserhalb des Dreiecks sichtbar, da Primäreinstieg.",
+    "severity": "medium"
+  },
+  {
+    "page": "votes",
+    "block": "Haupttabelle Abstimmungsliste (50 Zeilen/Seite, 61 Seiten à la «Seite 1 / 61 (3021 Einträge)»)",
+    "location_php_line": "web/pages/votes.php:181-218",
+    "current_behavior": "immer sichtbar, bereits durch Pager (50/Seite) begrenzt",
+    "recommendation": "keep-visible",
+    "proposed_summary": null,
+    "severity": "low",
+    "note": "Liste ist der Hauptinhalt dieser Seite — Kollabieren würde die Seite leer lassen (anders als auf vote.php, wo die Rollcall-Tabelle sekundär zum Ergebnis ist)"
+  },
+  {
+    "page": "politicians",
+    "block": "Kammer-Segment-Tabs + Filter-Bar (3 Auswahlen: Kammer, Partei, Kanton) + Suche",
+    "location_php_line": "web/pages/politicians.php:94-106",
+    "current_behavior": "immer sichtbar",
+    "recommendation": "keep-visible",
+    "proposed_summary": null,
+    "severity": "low",
+    "note": "nur 3 schmale Dropdowns + Segmentsteuerung — leicht genug; Kollabieren würde die Hauptinteraktion vergraben"
+  },
+  {
+    "page": "politicians",
+    "block": "Personentabelle (60 Zeilen/Seite, 5 Seiten, 246 Einträge)",
+    "location_php_line": "web/pages/politicians.php:108-122",
+    "current_behavior": "immer sichtbar, Pager begrenzt auf 60/Seite",
+    "recommendation": "keep-visible",
+    "proposed_summary": null,
+    "severity": "low"
+  },
+  {
+    "page": "politician",
+    "block": "Statistik-Kacheln (Ja / Nein / Enthaltungen / Parteidisziplin % / Abweichungen)",
+    "location_php_line": "web/pages/politician.php:192-200",
+    "current_behavior": "immer sichtbar (Beispiel Pfister: 807 Ja · 471 Nein · 43 Enthaltungen · 98 Abweichungen)",
+    "recommendation": "keep-visible",
+    "proposed_summary": null,
+    "severity": "low",
+    "note": "das sind genau die Schlüsselzahlen, die ein Kollaps-Summary anderswo tragen müsste — hier gehören sie offen hin"
+  },
+  {
+    "page": "politician",
+    "block": "Filter-Bar «Alle Abstimmungen» (4 Auswahlen: Entscheid, Parteidisziplin, Thema, Sitzung) + Suche",
+    "location_php_line": "web/pages/politician.php:204-213",
+    "current_behavior": "immer sichtbar zwischen Kacheln und Rollcall-Tabelle",
+    "recommendation": "collapse-behind-details",
+    "proposed_summary": "«Stimmverhalten filtern — Entscheid · Parteidisziplin · Thema · Sitzung» + aktive Filter-Echo, z.B. «Filter (1 aktiv: abweichend von Parteilinie) — 98 von 1’421 Abstimmungen». Analoges Muster wie vote.php (Filter-Bar mit der Tabelle kollabieren).",
+    "severity": "medium"
+  },
+  {
+    "page": "politician",
+    "block": "Rollcall-Tabelle «Alle Abstimmungen (N)» (40 Zeilen/Seite; bei NR-Mitgliedern bis 1'421 Einträge / 36 Seiten)",
+    "location_php_line": "web/pages/politician.php:215-234",
+    "current_behavior": "immer sichtbar, Pager begrenzt auf 40/Seite",
+    "recommendation": "keep-visible",
+    "proposed_summary": null,
+    "severity": "low",
+    "note": "Kernzweck des Profils: das Stimmverhalten selbst. Würde man hier (wie auf vote.php) die Tabelle default-closed kollabieren, bliebe vom Profil nur eine Zahlenzeile —anderes Kräfteverhältnis als auf der Vote-Detailseite"
+  },
+  {
+    "page": "parties",
+    "block": "Parteitabelle (7 Spalten: Partei, NR, SR, Parteilinie, Ja, Nein, Enthaltung; ~13 Zeilen + «Ohne Partei» + Total)",
+    "location_php_line": "web/pages/parties.php:95-126",
+    "current_behavior": "immer sichtbar; einzige Blöcke der Seite, kompakt (~15 Zeilen). Anmerkung: Seite enthält aktuell 0 echte <details>-Elemente.",
+    "recommendation": "keep-visible",
+    "proposed_summary": null,
+    "severity": "low",
+    "note": "kurz genug für einen Scan ohne Scrollen; Sortier-Header sind die Interaktion"
+  },
+  {
+    "page": "partei",
+    "block": "SR-Abschnitt: Mitglieder-Tabelle + 3 erläuternde Meta-Absätze (Zählweise, Delegationsmehrheit)",
+    "location_php_line": "web/pages/partei.php:408-424",
+    "current_behavior": "immer sichtbar; Meta-Absätze (Zeilen 414-423) sind dichte Methodik-Prosa («SR-Katalog-Flag existiert nicht, Zahlgrund ist jede erfasste SR-Division (Ticket 06)»)",
+    "recommendation": "collapse-behind-details",
+    "proposed_summary": "Nur die Methodik-Absätze kollabieren, Tabelle bleibt offen: «Zur Zählweise: 1895 SR-Divisionen · Parteitreue 81’841 von 84’666 = 96,7 %». Die Zahlen stehen dann in der Summary, die Prosa dahinter.",
+    "severity": "low"
+  },
+  {
+    "page": "partei",
+    "block": "NR-Mitglieder-Tabelle (62 Zeilen à la SVP × bis zu 9 Spalten: Name, Kanton, Gruppe, Ja, Nein, Enthaltung, Abstimmungen, Abweichungen, Disziplin)",
+    "location_php_line": "web/pages/partei.php:426-427 (member_table: 299-376)",
+    "current_behavior": "immer sichtbar, komplett gerendert, kein Pager",
+    "recommendation": "collapse-behind-details",
+    "proposed_summary": "«Nationalrat: 62 Mitglieder · 39’160 Ja / 42’183 Nein / 856 Enthaltungen · Parteitreue 96,7 %» — Delegation + Totale bleiben in der Summary lesenbar, die Einzelzeilen dahinter. (Bei kleinen Parteien wie GLP mit ~10 Zeilen kann offen bleiben; Kollaps ab z.B. 25 Zeilen einbauen oder immer, für Konsistenz.)",
+    "severity": "medium"
+  },
+  {
+    "page": "partei",
+    "block": "Abschnitt «Abstimmungskatalog» — 5er-Filter-Bar + Suche + 10-Spalten-Tabelle über 3'316 Abstimmungen (133 Seiten Pager)",
+    "location_php_line": "web/pages/partei.php:442-501 (filter_bar: 450-459)",
+    "current_behavior": "immer sichtbar; schwerster Block der App ausserhalb vote.php — die Seite startet bei SVP mit ~50 kB extra Tabelle unter zwei Mitglieder-Tabellen",
+    "recommendation": "collapse-behind-details",
+    "proposed_summary": "«Abstimmungskatalog: 3’316 namentliche Abstimmungen (1’421 NR-Katalog · 1’895 SR-Divisionen) · neueste Abstimmung 19.06.2026: Parteilinie Ja (28:28, 46,7 % Disziplin) · letzte Abstimmung 19.06.2026» — dieselbe Kur wie auf vote.php (Parteibalken/Ergebnis sichtbar, Rollcall + Filter default-closed).",
+    "severity": "high"
+  },
+  {
+    "page": "partei",
+    "block": "Meta-Absatz «Stimmverhalten der aktuellen NR-Mitglieder …» (Totale + Achs-Erläuterung)",
+    "location_php_line": "web/pages/partei.php:428-435",
+    "current_behavior": "immer sichtbar; enthält die Schlüsselzahlen (6673 Ja · 3415 Nein · 272 Enthaltungen) plus Achsen-Hinweis-Satz",
+    "recommendation": "keep-visible",
+    "proposed_summary": null,
+    "severity": "low",
+    "note": "die Zahlen sind der Payload dieses Abschnitts; wenn die Mitglieder-Tabelle kollabiert, muss dieser Absatz sichtbar bleiben, damit die Seite nicht leer wirkt"
+  },
+  {
+    "page": "compare",
+    "block": "Wizard-Karten: «Ausgangslage (Details gemäss Parlament)» pro Frage",
+    "location_php_line": "web/pages/compare.php:807-808",
+    "current_behavior": "bereits <details>, aber offen (details open) — langer Parlamentstext drängt die Ja/Nein-Knöpfe unter den Fold",
+    "recommendation": "collapse-behind-details",
+    "proposed_summary": "Nur das open-Attribut auf default-closed stellen und die Summary mit Länge/Quelle versehen: «Ausgangslage gemäss Parlament (2 Absätze)». Die entscheidungsrelevante Kurz-Zusammenfassung (collapsible_text, Zeile 800/804) bleibt davor sichtbar.",
+    "severity": "medium"
+  },
+  {
+    "page": "compare",
+    "block": "Intro-Karte «So funktioniert der Vergleich» (4 Erklär-Absätze)",
+    "location_php_line": "web/pages/compare.php:757-772",
+    "current_behavior": "immer sichtbar als erste Karte (bewusstes Design gemäss Feedback #20 item 7)",
+    "recommendation": "keep-visible",
+    "proposed_summary": null,
+    "severity": "low"
+  },
+  {
+    "page": "compare",
+    "block": "Auswertung: Filter-Formular (Partei, Kammer, Kanton, mind. verglichen) + Reset-Knopf",
+    "location_php_line": "web/pages/compare.php:559-592",
+    "current_behavior": "immer sichtbar über der Auswertungstabelle",
+    "recommendation": "collapse-behind-details",
+    "proposed_summary": "«Filter (2 aktiv: SVP · Nationalrat) — 62 von 246 Personen» bzw. ohne Filter «Filter: Partei · Kammer · Kanton · Mindestteilnahme». Die Personenanzahl in der Summary trägt dieselbe Zahl wie rechts neben dem Filtern-Knopf (Zeile 590).",
+    "severity": "medium"
+  },
+  {
+    "page": "compare",
+    "block": "Auswertung: «Themen-Spalten (n von m sichtbar)»",
+    "location_php_line": "web/pages/compare.php:594-601",
+    "current_behavior": "bereits korrekt gelöst: <details> default-closed mit Zahlen in der Summary",
+    "recommendation": "keep-visible",
+    "proposed_summary": null,
+    "severity": "low",
+    "note": "Referenzmuster für alle neuen Summaries auf dieser Seite"
+  },
+  {
+    "page": "compare",
+    "block": "Auswertung: Rechenregel-Hinweis («Übereinstimmung = …») + breite eval-Tabelle mit bis zu 10+ Kategorie-Spalten",
+    "location_php_line": "web/pages/compare.php:605-638",
+    "current_behavior": "Hinweis-Prosa immer sichtbar; Tabelle ist Hauptinhalt",
+    "recommendation": "collapse-behind-details",
+    "proposed_summary": "Nur der Prosa-Hinweis kollabiert: «So wird gerechnet: gleiche Antwort = 100 %, Enthaltung gegen Ja/Nein = 0 %». Tabelle bleibt offen (Hauptinhalt der Auswertung).",
+    "severity": "low"
+  },
+  {
+    "page": "compare",
+    "block": "Expertenmodus: ℹ-Popbox pro Zeile (Titel, Erläuterungen, Ausgangslage, Ja-heisst-Satz)",
+    "location_php_line": "web/pages/compare.php:704-720",
+    "current_behavior": "bereits geklappt via CSS-Checkbox (popbox hinter ℹ-Knopf, default zu)",
+    "recommendation": "keep-visible",
+    "proposed_summary": null,
+    "severity": "low",
+    "note": "Mechanismus erfüllt das Kollaps-Ziel bereits; Migration auf <details> optional, nicht nötig"
+  },
+  {
+    "page": "compare",
+    "block": "Diff-Ansicht «Abweichungen: <Person>» (Tabelle + Achsen-Fussnote)",
+    "location_php_line": "web/pages/compare.php:508-536",
+    "current_behavior": "Tabelle ist Hauptinhalt; Fussnote (Zeilen 533-536) erklärt die Achsen-Umrechnung",
+    "recommendation": "keep-visible",
+    "proposed_summary": null,
+    "severity": "low"
+  },
+  {
+    "page": "deviations",
+    "block": "Tabelle «Abweichungen» (bis ~alle verglichenen Stimmen, kein Pager)",
+    "location_php_line": "web/pages/deviations.php:111-125",
+    "current_behavior": "immer sichtbar; Zustandlos-Profil der geteilten Antworten",
+    "recommendation": "keep-visible",
+    "proposed_summary": null,
+    "severity": "low",
+    "note": "geteilter Link, Erwartung = sofort die Abweichungen sehen"
+  },
+  {
+    "page": "deviations",
+    "block": "Teilen-Hint mit roher langer URL + Umschalter «Alle Stimmen zeigen»",
+    "location_php_line": "web/pages/deviations.php:108-110",
+    "current_behavior": "URL im Klartext in der Seite, sprengt mobil die Zeile",
+    "recommendation": "collapse-behind-details",
+    "proposed_summary": "«Link zum Teilen (≈120 Zeichen) · alle verglichenen Stimmen reisen im Link mit» — Knopf «Alle Stimmen zeigen (auch gleiche)» bleibt ausserhalb sichtbar.",
+    "severity": "low"
+  },
+  {
+    "page": "deviations",
+    "block": "Fussnote zur Volksfrage-Achse («Ja/Nein meinen auf markierten Zeilen die Volksfrage …»)",
+    "location_php_line": "web/pages/deviations.php:127-129",
+    "current_behavior": "immer sichtbar unter der Tabelle",
+    "recommendation": "collapse-behind-details",
+    "proposed_summary": "«Hinweis: markierte Zeilen zeigen die Volksfrage, nicht das Protokoll»",
+    "severity": "low"
+  },
+  {
+    "page": "spenden",
+    "block": "Abschnitt «Warum Monero?»",
+    "location_php_line": "web/pages/spenden.php:18-23",
+    "current_behavior": "Prosa-Block, immer sichtbar",
+    "recommendation": "collapse-behind-details",
+    "proposed_summary": "«Warum Monero? — Absender, Empfänger und Betrag für Aussenstehende nicht sichtbar»",
+    "severity": "low"
+  },
+  {
+    "page": "spenden",
+    "block": "Abschnitte «Wohin fliesst das Geld?» + «Was nach einer Spende passiert — und was nicht»",
+    "location_php_line": "web/pages/spenden.php:39-62",
+    "current_behavior": "Prosa-Blöcke, immer sichtbar",
+    "recommendation": "keep-visible",
+    "proposed_summary": null,
+    "severity": "low",
+    "note": "Transparenz ist der Sinn der Seite — Verwendungszweck und Anonymitäts-Versprechen nicht hinter Klicks verstecken"
+  },
+  {
+    "page": "spenden",
+    "block": "Monero-Adresse + QR-Code + Kopieren-Knopf",
+    "location_php_line": "web/pages/spenden.php:64-71",
+    "current_behavior": "immer sichtbar",
+    "recommendation": "keep-visible",
+    "proposed_summary": null,
+    "severity": "low",
+    "note": "der Handlungskern der Seite"
+  },
+  {
+    "page": "privacy",
+    "block": "6 Rechtsabschnitte (Grundsatz, Browser, Server-Logs, Personen-/Abstimmungsdaten, Rechte, Hinweis)",
+    "location_php_line": "web/pages/privacy.php:9-55",
+    "current_behavior": "kurze Abschnitte, alle immer sichtbar (~5 kB Seite)",
+    "recommendation": "keep-visible",
+    "proposed_summary": null,
+    "severity": "low",
+    "note": "Rechtstext gehört nicht hinter Klicks; Seite ist kurz genug"
+  },
+  {
+    "page": "feedback",
+    "block": "Formular + Disclaimer-Kleindruck",
+    "location_php_line": "web/pages/feedback.php:64-81",
+    "current_behavior": "ein Formular, keine dichten Blöcke",
+    "recommendation": "keep-visible",
+    "proposed_summary": null,
+    "severity": "low"
+  },
+  {
+    "page": "party",
+    "block": "— (nur 302-Redirect auf /partei bzw. /parties, kein gerenderter Inhalt)",
+    "location_php_line": "web/pages/party.php:1-13",
+    "current_behavior": "leitet um; keine UI",
+    "recommendation": "keep-visible",
+    "proposed_summary": null,
+    "severity": "low"
+  }
+]
