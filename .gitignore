@@ -7,3 +7,4 @@ data/*.db-journal
 *.log
 __pycache__/
 .scratch/
+rust/eisrv/target/
