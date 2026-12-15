@@ -606,18 +606,6 @@ function faction_color(?string $code, ?string $raw = null): string {
     return '';
 }
 
-/** Fraktionskürzel (rollcall) -> Parteikürzel (person) für Auswertung/Filter.
- *  Dunner Wrapper:DB liefert das offizielle Kürzel der Fraktionspartei; die
- *  bekannten Codes behalten ihre eingefrorenen Legacy-Ausgaben (byte-identisch,
- *  z.B. 'M-E' -> 'Die Mitte', nicht 'Mitte'), Unbekanntes fällt auf 'andere'. */
-function party_for_faction(?string $fc): string {
-    return match ($fc) {
-        'V' => 'SVP', 'S' => 'SP', 'RL' => 'FDP-Liberale',
-        'G' => 'GRÜNE', 'GL' => 'glp', 'M-E' => 'Die Mitte',
-        default => (party_for_fraktion($fc)['kurz'] ?? 'andere'),
-    };
-}
-
 /** Geschäftshaber-Nummern mit >1 Vorlage (für "-1"/"-2"-Benennung) */
 function multibill_set(): array {
     static $set = null;
@@ -1212,41 +1200,6 @@ function merged_view(array $v): array {
     ];
 }
 
-/** Batch-Version (für Katalog/Listen, ticket 04): EIN Kandidaten-Query über alle
- *  betroffenen business_numbers, Paarung im PHP — kein N+1. $rows = vote-Zeilen
- *  (beliebige Kammern, gleiches bn-Feld business_number). Rückgabe [vote.id => merged_view]. */
-function merged_views(array $rows): array {
-    $bns = [];
-    foreach ($rows as $r) { $bn = (int)($r['business_number'] ?? 0); if ($bn > 0) $bns[$bn] = true; }
-    $byBn = [];
-    if ($bns) {
-        $ph = implode(',', array_fill(0, count($bns), '?'));
-        foreach (q("SELECT * FROM vote WHERE chamber IN ('NR','SR') AND business_number IN ($ph)", array_keys($bns)) as $c)
-            $byBn[(int)$c['business_number']][] = $c;
-    }
-    $out = [];
-    foreach ($rows as $r) {
-        $cands = $byBn[(int)($r['business_number'] ?? 0)] ?? [];
-        $other = array_values(array_filter($cands,
-            fn($c) => ($c['chamber'] ?? '') !== ($r['chamber'] ?? 'NR')));
-        $host = $r;
-        if (($r['chamber'] ?? 'NR') === 'SR' && ($nr0 = vote_pick_companion($r, $other))) $host = $nr0;
-        $hostOther = array_values(array_filter($cands,
-            fn($c) => ($c['chamber'] ?? '') !== ($host['chamber'] ?? 'NR')));
-        if (($host['chamber'] ?? 'NR') === 'NR') { $nr = $host; $sr = vote_pick_companion($host, $hostOther); }
-        else { $nr = null; $sr = $host; }
-        $out[(int)$r['id']] = [
-            'host'      => $host,
-            'nr'        => $nr,
-            'sr'        => $sr,
-            'paired'    => (bool)($nr && $sr),
-            'aggregate' => vote_aggregate($nr, $sr),
-            'fassung'   => vote_fassungsdissens($nr, $sr),
-        ];
-    }
-    return $out;
-}
-
 /* ---------------------------------------------------------------------------
  * Vote-Katalog, beide Kammern (Ticket 04; SPEC D7)
  * ------------------------------------------------------------------------- */
@@ -1365,19 +1318,6 @@ function vote_axis_result(array $v): string {
     // Volksfrage — ein Ja zu ihm kippt nicht (die Initiative ist separat erledigt).
     if (vote_reco_flip($v)) return $r === 'angenommen' ? 'abgelehnt' : 'angenommen';
     return $r;
-}
-/** Der Vote IST der Empfehlungs-Beleg eines gegenvorschlag-PV (682-Muster). */
-function pv_is_ge_vote(array $v): bool {
-    if (empty($v['popular_nr'])) return false;
-    $pv = pv_row((int)$v['popular_nr']);
-    return $pv && ($pv['parl_reco'] ?? null) === 'gegenvorschlag'
-        && (int)($pv['parl_reco_vote_id'] ?? 0) === (int)($v['id'] ?? 0);
-}
-/** Entscheidungs-Code (1=Ja,2=Nein,3=Enthaltung,...) auf der Volksfrage-Achse:
- *  Bei Votes eines PVs mit Ablehnungsempfehlung bedeutet ein Protokoll-Ja ein
- *  Nein zur Vorlage — Ja/Nein kippen, Enthaltung/Abwesenheit bleiben. */
-function dec_axis(int $d, bool $flip): int {
-    return $flip && ($d === 1 || $d === 2) ? 3 - $d : $d;
 }
 /** SQL-Ausdruck: Entscheidungs-Spalte auf der Volksfrage-Achse (dasselbe Set wie
  *  vote_reco_flip(): alle Votes eines PVs mit parl_reco='ablehnen'). */
@@ -1516,18 +1456,6 @@ function gsum_summary_block(?string $businessNumber): string {
         . "\n  <p class=\"erlshort\">" . e(preg_replace('/\s+/u', ' ', $gs['text'])) . "</p>"
         . "\n</div>";
 }
-/** Offizielle Vorlagentexte (10A-Spalten) zu einem PV; nur nicht-leere Felder.
- *  keys: erl_detail, arg_pro, arg_contra, gesetzestext. null wenn gar nichts. */
-function pv_official_texts(?int $nr): ?array {
-    if (!$nr || !($p = pv_row($nr))) return null;
-    $out = [];
-    foreach (['erl_detail', 'arg_pro', 'arg_contra', 'gesetzestext'] as $k) {
-        $v = trim((string)($p[$k] ?? ''));
-        if ($v !== '') $out[$k] = $v;
-    }
-    return $out ?: null;
-}
-
 /** "2026-03-08" -> "8. März 2026" */
 function pv_date_de(?string $iso): string {
     if (!$iso || !preg_match('/^(\d{4})-(\d{2})-(\d{2})/', $iso, $m)) return (string)$iso;
@@ -1656,21 +1584,6 @@ function erl_render_text(string $raw, string $cssClass = 'erltext', bool $collap
         }
     }
     return $html;
-}
-
-/** Anfangssatz eines Amttextes für die Summary-Zeile der geschlossenen
- *  Kurz-Dreiecke (T09 Pkt.3 + NACHTRAG): erster Satz bis «.» + Leerzeichen/
- *  Guillemet; bei Überlänge Wortgrenzen-Kürzung mit Ellipse (mb_ellipsize).
- *  Whitespace normalisiert — der Wortlaut bleibt unverändert. */
-function erl_tri_lead(string $raw, int $max = 160): string {
-    $t = trim(preg_replace('/\s+/u', ' ', $raw) ?? '');
-    if ($t === '') return '';
-    if (preg_match('/^(.{25,}?(?:[.!?…]|»|")(?:\s+(?=\p{Lu}|[«"]|$)))/u', $t, $m)) {
-        $lead = trim($m[1]);
-    } else {
-        $lead = $t;
-    }
-    return mb_ellipsize($lead, $max);
 }
 
 /** Anzeige-Block: geklapper Text. Anfang (Zeilenanfang) = gekürzte Version,
@@ -1945,14 +1858,6 @@ function bar_segments(int $y, int $n, int $a, int $maxTotal): array {
     ];
 }
 
-/** Partei-Model (Parteien-Umstellung 6.9.): rollcall hat keinen party-Code —
- *  die Parteidelegation ist die Menge aktiver NR/SR-Personen mit dieser
- *  party_abbr (inkl. Alias, z.B. M-E für 'Die Mitte'). */
-function party_delegation_sql(string $inList): string {
-    return "SELECT pp.person_number FROM person pp
-            WHERE pp.active=1 AND pp.council IN ('NR','SR') AND pp.party_abbr IN ($inList)";
-}
-
 /** Alias-Menge (kurz + alias) einer kurz-Liste als SQL-IN(...) — escape-hart. */
 function party_in_list(array $kurzList): string {
     $out = [];
@@ -2223,48 +2128,6 @@ function ensure_pline(array $stats, string $chamber = 'NR'): void {
     $db->commit();
     $db->exec("CREATE INDEX ix_${tbl} ON $tbl(line)");
     $built[$chamber] = $key;
-}
-
-/** Parteilinie (Alias auf vote): Mehrheitsentscheid (Modus) der Delegation auf
- *  der Volksfrage-Achse (axis_dec_sql — identische Logik wie Fraktionslinien).
- *  NULL wenn die Partei bei dem Vote keine definite Haltung hatte.
- *  Patt -> Ja>Nein>Enthaltung. */
-function party_line_sql(string $alias, string $inList): string {
-    $flip = axis_dec_sql('rc.decision', 'vv.popular_nr');
-    return "(SELECT $flip FROM rollcall rc
-            JOIN vote vv ON vv.id = rc.vote_id
-            JOIN person pp ON pp.person_number = rc.person_number
-             AND pp.active=1 AND pp.council IN ('NR','SR') AND pp.party_abbr IN ($inList)
-            WHERE rc.vote_id = {$alias}.id AND vv.chamber='NR' AND rc.decision IN (1,2,3)
-            GROUP BY rc.vote_id ORDER BY COUNT(*) DESC, $flip LIMIT 1)";
-}
-
-/**
- * SQL-Ausdruck (korreliert, Alias der rollcall-Zeile des Betrachters nötig):
- * Fraktionslinie = Modus der Ja/Nein/Enthaltungs-Stimmen der eigenen Fraktion
- * auf derselben Abstimmung. Patt -> Ja>Nein>Enthaltung. NULL wenn die Fraktion
- * bei der Abstimmung nie ein definite Haltung hatte.
- */
-function faction_line_sql(string $alias = 'r'): string {
-    return "(SELECT r2.decision FROM rollcall r2
-             WHERE r2.vote_id={$alias}.vote_id AND r2.faction_code={$alias}.faction_code
-               AND r2.decision IN (1,2,3)
-             GROUP BY r2.decision ORDER BY COUNT(*) DESC, r2.decision LIMIT 1)";
-}
-
-/**
- * Temp-Tabelle tmp_fline(faction_code, vote_id, line): Fraktionslinie pro
- * Katalog-Abstimmung und Fraktion, einmal pro Request berechnet.
- * LINE-Referenzen laufen dann über: JOIN tmp_fline x ON x.vote_id=... AND x.faction_code=...
- */
-function ensure_fline(): void {
-    // tmp_fline wird von bin/catalog_flag.php mitgebaut; nur fallback falls fehlend.
-    static $done = false;
-    if ($done) return;
-    $db = db();
-    $has = (bool)$db->query("SELECT name FROM sqlite_master WHERE name='tmp_fline'")->fetchColumn();
-    if (!$has) { $db->exec("CREATE TABLE tmp_fline (faction_code TEXT, vote_id INTEGER, line INTEGER)"); }
-    $done = true;
 }
 
 /** Volltext-Suche Geschäft: case-insensitive, Umlaut-Varianten (ue/u etc.) und

@@ -16,11 +16,6 @@ global.localStorage = {
   removeItem: k => { delete store[k]; },
 };
 const jstate = { value: 'STALE' };
-const gridRow = vid => ({
-  _vid: vid, className: '',
-  getAttribute: s => (s === 'data-vid' ? vid : null),
-  querySelectorAll: () => [0, 1, 2, 3].map(v => ({ value: String(v) })),
-});
 let changeHandler = null, clickHandlers = [], paintTick = 0;
 const radioInp = (vid, v) => ({ value: String(v), checked: false, matches: s => s === 'input[type=radio]', getAttribute: s => (s === 'data-vid' ? vid : null) });
 const radios = {};
@@ -207,10 +202,6 @@ global.document = {
 global.window = { addEventListener() {}, scrollTo() {}, location: global.location_, history: global.history_ };
 eval(src);
 
-const clickBtn = (vid, which) => wizClickHandler({
-  preventDefault() {},
-  target: { closest: sel => (sel === '[data-back]' ? backBtns[vid]._back : (vid === which._vid ? which : null)) },
-});
 const clickAns = (i, ans) => {
   const card = cards[i];
   const btn = card._btns.find(b => b.getAttribute('data-ans') === ans);
@@ -223,23 +214,6 @@ const clickBack = i => {
 };
 const visibleCard = () => cards.findIndex(c => !c.hidden);
 const curBtns = i => cards[i]._btns.filter(b => /(^| )cur( |$)/.test(b.className));
-/* Jeder eval(src)-Durchgang erzeugt eine neue Wizard-Instanz über denselben
- * Stubs — Vorzustand (Knopf-Klassen, Hidden-Flags, Counter) zurücksetzen. */
-const wizReset = (answers, skips) => {
-  for (const k of Object.keys(wizStore)) delete wizStore[k];
-  if (answers) wizStore['ei_cmp_v2'] = answers;
-  if (skips) wizStore['ei_cmp_skip'] = skips;
-  for (let i = 0; i < N; i++) {
-    cards[i].hidden = true;
-    cards[i]._btns.forEach((b, j) => { b.className = ['bigbtn yes', 'bigbtn no', 'bigbtn abstain', 'bigbtn skip'][j]; });
-    cards[i]._back.style = {};
-    cards[i]._res.hidden = true;
-  }
-  jstate2.value = 'STALE'; jskip2.value = 'STALE';
-  wizSubmitted = 0;
-  introEl.hidden = false;
-};
-
 // T04: Init zeigt IMMER die Startseite, auch mit vorhandenen Antworten
 global.location_.search = ''; /* s-Parameter der Ticket-03-Tests.clear:
  * URL s > LS — ohne Reset würde der Müll-Parameter von oben den Wizard

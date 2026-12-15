@@ -46,12 +46,6 @@ $allIds = array_flip(array_map(fn($vv) => (int)$vv['id'], $votes)); // gültige 
 // annehmen = GE-Nein. Gegenvorschlag-Karte = 35035 direkt. Nur Wizard-Modus.
 $TWIN = ['carrier' => 33977, 'scored' => 35035,
     'title' => 'Volksinitiative «Ja zu einer unabhängigen, freien Schweizer Währung mit Münzen oder Banknoten (Bargeld ist Freiheit)»'];
-/** Carrier-Antworten auf die Scored-Vote remappen (Initiative-Achse gegen GE-Rollcall). */
-function twin_remap(array $answered2, array $TWIN): array {
-    if (isset($answered2[$TWIN['carrier']])) { $answered2[$TWIN['scored']] = $answered2[$TWIN['carrier']]; unset($answered2[$TWIN['carrier']]); }
-    return $answered2;
-}
-
 // ---------- Antwortkarte: hidden-state JSON + Grid-Radios der aktuellen Seite ----------
 /* Antwortensatz-URL-Format (Ticket 03, teilen): Query-Parameter s trägt den
  * komprimierten Antwortensatz {vote-id: antwort} als base64url(JSON) — JSON ein
