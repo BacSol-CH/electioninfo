@@ -26,13 +26,17 @@ denselben Baum laufen koennen):
 
 ## Byte-Compare-Harness
 
-`tools/byte-compare.sh [PHP_ROOT] [DB_PFAD]` startet `php -S ... router.php`
-gegen den Referenz-Baum (Default `/home/hermes/electioninfo`) und den
-gebauten `eisrv` mit denselben Umgebungsnahten, dann vergleicht er Status,
-Location-Header und HTML-Bytes pro Pfad. Exit 0 nur bei vollem Parallelausgleich.
+`tools/byte-compare.sh [PHP_ROOT] [DB_PFAD] [--allow-skip]` startet `php -S ... router.php`
+gegen den Referenz-Baum (Pflicht-Angabe via Argument oder `EI_PHP_ROOT`, damit
+kein Entwickler-Heimpfad im Repo liegt) und den gebauten `eisrv` mit denselben
+Umgebungsnahten, dann vergleicht er Status, Location-Header und HTML-Bytes pro
+Pfad. Fail-closed: Exit 0 nur wenn alle Checks tatsaechlich verglichen wurden
+(SKIPs lassen den Lauf fehlschlagen, ausser explizit `--allow-skip`).
 
-Letzter Lauf (Entwicklungsmaschine, DB-Stand 2026-11-16): alle neun Pfade OK,
-darunter zwei 200er-Seiten byte-identisch (6019 bzw. 6736 Bytes).
+Letzter Lauf (Entwicklungsmaschine, DB-Stand 2026-11-16): alle Pfade OK,
+darunter zwei 200er-Seiten byte-identisch (6019 bzw. 6736 Bytes); die
+Regressionspfade aus dem Gatekeeper-Review (Punkt-404, `/home/`,
+Query-Rohheit, `%0A`-Panic) sind als Checks fest eingebaut.
 
 ## Bekannte Grenzen dieses Meilensteins
 
@@ -45,9 +49,12 @@ darunter zwei 200er-Seiten byte-identisch (6019 bzw. 6736 Bytes).
 * assets_ver haengt an Pfad+Mtime+Size. Solange beide Server denselben
   `web/`-Baum sehen, ist das identisch. Ein Rust-only-Deploy braucht den
   exakten Baumpfad oder einen festen Versionsstring per Konvention.
-* POST-Routen (Feedback, CMP-Save, Wizard) sind bewusst nicht angebunden;
-  der Dienst antwortet darauf wie die 404-Kante. Bis zum Cutover bleibt PHP
-  der einzige Schreibpfad.
+* POST-Routen (Feedback, CMP-Save, Wizard) sind bewusst nicht angebunden.
+  Der Dienst rendert — wie PHPs index.php — methodenagnostisch: ein POST auf
+  `/privacy` beantwortet er mit dem Seiten-200, nur die Legacy-301-Kante von
+  `/index.php?p=...` laesst (wie dort) nur GET umleiten. Feedback/Wizard
+  selbst sind nicht portiert; bis zum Cutover bleibt PHP der einzige
+  Schreibpfad.
 
 ## Betrieb hinter dem bestehenden CF-Tunnel
 

@@ -10,7 +10,7 @@ mod pages;
 use axum::extract::{Request, State};
 use axum::http::{header, HeaderMap, HeaderValue, StatusCode};
 use axum::response::{Html, IntoResponse, Response};
-use axum::routing::get;
+use axum::routing::any;
 use axum::Router;
 use rusqlite::Connection;
 use std::sync::{Arc, Mutex};
@@ -32,6 +32,7 @@ fn last_sync(state: &AppState) -> Option<String> {
 
 struct QParams(std::collections::BTreeMap<String, String>);
 
+#[derive(Debug)]
 enum ResolveErr {
     /// fertige Response (301-Redirect)
     Redir(Response),
@@ -40,27 +41,34 @@ enum ResolveErr {
 }
 
 /// Port von `pretty_resolve()` fuer die angebundenen Familien + Redirects.
-/// Rueckgabe: (page, id) oder Aufloesungs-Fehler.
-fn resolve(path: &str, query: &QParams) -> Result<(String, Option<String>), ResolveErr> {
+/// Rueckgabe: (page, id) oder Aufloesungs-Fehler. `raw_qs` ist der rohe
+/// QUERY_STRING — PHP uebernimmt ihn im M13-Zweig unangetastet (lib.php:510),
+/// also auch hier nie re-konstruiert (Kein Sortieren, kein Param-Dropping,
+/// kein Re-Encoding; das war CHANGES-Punkt 4 des Gatekeeper-Reviews).
+fn resolve(path: &str, raw_qs: &str) -> Result<(String, Option<String>), ResolveErr> {
     // Prod-Semantik (nginx try_files -> index.php): Dateiendungs-Pfade und
     // /index.php/fragmente sind nichts zu holen — echte 404 mit Chrome
     // (index.php `ei_404()`-Zweig, Regex '#\.(php|xml|txt|png|svg|css|js|ico|json)$#i').
     if path.starts_with("/index.php/") || has_asset_ext(path) {
         return Err(ResolveErr::NotFound);
     }
-    // M13 Trailing-Slash: nur bekannte Routensegmente -> 301 ohne Slash.
-    if path != "/" && path.ends_with('/') {
+    // pretty_resolve lib.php:488 — jeder Punkt im Pfad haertet 404
+    // (CHANGES-Punkt 1: /privacy/a.b war bisher 200).
+    if path.contains('.') {
+        return Err(ResolveErr::NotFound);
+    }
+    if path == "/" {
+        return Ok(("home".to_string(), None)); // index.php '/'-Zweig, kein Redirect
+    }
+    // M13 Trailing-Slash (lib.php:506-513): nur bekannte Routensegmente ->
+    // 301 ohne Slash, Query roh erhalten.
+    if path.ends_with('/') {
         let cut = path.trim_end_matches('/');
         let seg: Vec<&str> = cut.trim_start_matches('/').splitn(2, '/').collect();
         let known = seg.first().map(|s| chrome::pretty_route(s).is_some()).unwrap_or(false);
         if known && !cut.is_empty() {
-            let qs = rebuild_query(query);
-            return Err(ResolveErr::Redir(redirect(cut, &qs, true)));
+            return Err(ResolveErr::Redir(redirect(cut, raw_qs, true)));
         }
-    }
-    // /home -> / (dauerhaft)
-    if path == "/home" {
-        return Err(ResolveErr::Redir(redirect("/", "", true)));
     }
     // generisches Pretty-Match: ^/([a-z]+)(?:/([^/]+))?/?$
     let caps = simple_pretty(path);
@@ -68,18 +76,25 @@ fn resolve(path: &str, query: &QParams) -> Result<(String, Option<String>), Reso
         Some((p, id)) => (p.clone(), id.clone()),
         None => return Err(ResolveErr::NotFound),
     };
+    // lib.php:516 — /home (und /home/, /home/x) -> 301 auf / (dauerhaft,
+    // Query faellt wie in PHP). CHANGES-Punkt 2: /home/ lief bisher 404.
+    if p == "home" {
+        return Err(ResolveErr::Redir(redirect("/", "", true)));
+    }
     if chrome::pretty_route(&p).is_none() {
         return Err(ResolveErr::NotFound); // 'unbekannt' -> Seiten-404 unten
     }
     Ok((p, id))
 }
 
-/// regex-Äquivalent zu `#^/([a-z]+)(?:/([^/]+))?/?$#` (Segment 2 optional).
+/// regex-Äquivalent zu `#^/([a-z]+)(?:/([^/]+))?/?$#` (Segment 2 optional,
+/// ein optionaler trailing Slash wie im PHP-Pattern).
 fn simple_pretty(path: &str) -> Option<(String, Option<String>)> {
     if path == "/" {
         return Some(("home".to_string(), None));
     }
-    let rest = path.strip_prefix('/')?;
+    let rest0 = path.strip_prefix('/')?;
+    let rest = rest0.strip_suffix('/').unwrap_or(rest0);
     let (seg1, seg2) = match rest.find('/') {
         Some(i) => (&rest[..i], Some(&rest[i + 1..])),
         None => (rest, None),
@@ -88,7 +103,6 @@ fn simple_pretty(path: &str) -> Option<(String, Option<String>)> {
         return None;
     }
     if let Some(s2) = seg2 {
-        let s2 = s2.strip_suffix('/').unwrap_or(s2);
         if s2.is_empty() || s2.contains('/') {
             return None;
         }
@@ -116,24 +130,6 @@ fn percent_decode(s: &str) -> String {
     String::from_utf8_lossy(&out).into_owned()
 }
 
-fn rebuild_query(q: &QParams) -> String {
-    q.0.iter()
-        .filter(|(k, _)| k.as_str() != "p")
-        .map(|(k, v)| format!("{k}={}", urlencode(v)))
-        .collect::<Vec<_>>()
-        .join("&")
-}
-
-fn urlencode(s: &str) -> String {
-    s.bytes()
-        .map(|b| match b {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' =>
-                (b as char).to_string(),
-            _ => format!("%{b:02X}"),
-        })
-        .collect()
-}
-
 /// index.php-Dateiendungs-Regex (case-insensitive): '#\\.(php|xml|txt|png|svg|css|js|ico|json)$#i'.
 fn has_asset_ext(path: &str) -> bool {
     const EXT: [&str; 9] = ["php", "xml", "txt", "png", "svg", "css", "js", "ico", "json"];
@@ -143,11 +139,25 @@ fn has_asset_ext(path: &str) -> bool {
     }
 }
 
+/// CHANGES-Punkt 5: HeaderValue-Bau aus untrusted Input darf nie paniken.
+/// Rohes Query enthaelt nach URI-Parsing keine Steuerzeichen; sollte ein
+/// Request-Line-Byte trotzdem ungültig sein, wird die Query-Komponente
+/// Prozent-kodiert nachgebaut statt den Worker zu crashen.
 fn redirect(target: &str, qs: &str, perm: bool) -> Response {
-    let uri = if qs.is_empty() { target.to_string() } else { format!("{target}?{qs}") };
     let code = if perm { StatusCode::MOVED_PERMANENTLY } else { StatusCode::FOUND };
+    let build = |q: &str| -> Option<HeaderValue> {
+        let uri = if q.is_empty() { target.to_string() } else { format!("{target}?{q}") };
+        HeaderValue::from_str(&uri).ok()
+    };
+    let hv = build(qs).or_else(|| {
+        let safe: String = qs
+            .chars()
+            .map(|c| if c.is_ascii_graphic() || c == ' ' { c } else { (b'.') as char })
+            .collect();
+        build(&safe)
+    }).unwrap_or_else(|| HeaderValue::from_static("/"));
     let mut map = HeaderMap::new();
-    map.insert(header::LOCATION, HeaderValue::from_str(&uri).unwrap());
+    map.insert(header::LOCATION, hv);
     (code, map).into_response()
 }
 
@@ -181,14 +191,14 @@ async fn handle(State(state): State<Arc<AppState>>, req: Request) -> Response {
     let qs = uri.query().unwrap_or("").to_string();
     let query: QParams = serde_urlencoded_like(&qs);
 
-    if method != axum::http::Method::GET && method != axum::http::Method::HEAD {
-        return not_found_html(&state);
-    }
+    // CHANGES-Punkt 3: index.php gate NUR die Legacy-301-Kante an GET
+    // (index.php:42, `$method === 'GET'`); Seitenrendern ist methodenagnostisch
+    // (POST /privacy liefert wie PHP 200 — kein 405, kein 404).
 
     // --- Front-Controller-Auflösung (Port index.php) ---
     let (page, id): (String, Option<String>) = if path == "/index.php" {
         match query.0.get("p") {
-            Some(p) => {
+            Some(p) if method == axum::http::Method::GET => {
                 // Legacy-301 auf Pretty-URL, wenn machbar
                 if let Some(t) = legacy_target(p, &query) {
                     if t != "/index.php" {
@@ -197,10 +207,11 @@ async fn handle(State(state): State<Arc<AppState>>, req: Request) -> Response {
                 }
                 (p.clone(), None)
             }
+            Some(p) => (p.clone(), None),
             None => ("home".to_string(), None),
         }
     } else {
-        match resolve(&path, &query) {
+        match resolve(&path, &qs) {
             Ok(r) => r,
             Err(ResolveErr::Redir(resp)) => return resp,
             Err(ResolveErr::NotFound) => return not_found_html(&state),
@@ -279,11 +290,89 @@ async fn main() {
     let port: u16 = std::env::var("EISRV_PORT").ok().and_then(|v| v.parse().ok()).unwrap_or(8099);
     let state = Arc::new(AppState { cfg, db: Mutex::new(conn) });
     let app = Router::new()
-        .route("/", get(handle))
-        .route("/{*rest}", get(handle))
+        .route("/", any(handle))
+        .route("/{*rest}", any(handle))
         .with_state(state);
     let addr = std::net::SocketAddr::from(([127, 0, 0, 1], port));
     let listener = tokio::net::TcpListener::bind(addr).await.unwrap();
     eprintln!("eisrv listening on http://{addr}");
     axum::serve(listener, app).await.unwrap();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn loc(resp: &Response) -> String {
+        resp.headers()
+            .get(header::LOCATION)
+            .and_then(|v| v.to_str().ok())
+            .unwrap_or("<kein Location>")
+            .to_string()
+    }
+
+    #[test]
+    fn dot_paths_hard_404() {
+        // CHANGES 1: pretty_resolve lib.php:488 bailt auf jedem Punkt
+        assert!(matches!(resolve("/privacy/a.b", ""), Err(ResolveErr::NotFound)));
+        assert!(matches!(resolve("/spenden/x.php", ""), Err(ResolveErr::NotFound)));
+        assert!(matches!(resolve("/index.php/fragmente.php", ""), Err(ResolveErr::NotFound)));
+    }
+
+    #[test]
+    fn home_variants_all_301_to_root() {
+        // CHANGES 2: /home, /home/, /home/x -> 301 '/' (lib.php:516)
+        for p in ["/home", "/home/", "/home/x"] {
+            match resolve(p, "z=1") {
+                Err(ResolveErr::Redir(r)) => {
+                    assert_eq!(r.status(), StatusCode::MOVED_PERMANENTLY, "{p}");
+                    assert_eq!(loc(&r), "/", "{p}");
+                }
+                Err(ResolveErr::NotFound) => panic!("{p}: erwartet 301, kam 404"),
+                Ok(_) => panic!("{p}: erwartet 301, kam 200"),
+            }
+        }
+    }
+
+    #[test]
+    fn root_resolves_home_without_redirect() {
+        // '/' ist im index.php-Flow kein pretty_resolve-Fall (200 Home)
+        assert_eq!(resolve("/", "x=1").unwrap().0, "home");
+    }
+
+    #[test]
+    fn m13_trailing_slash_keeps_raw_query() {
+        // CHANGES 4: PHP haendet den QUERY_STRING roh ab (lib.php:510) —
+        // keine Sortierung, kein p-Dropping, kein '+' -> '%20', kein
+        // dekodiertes '&' aus dem Schluessel.
+        for (qs, want) in [
+            ("a%26b=1", "/privacy?a%26b=1"),
+            ("z=1&p=votes&a=2", "/privacy?z=1&p=votes&a=2"),
+            ("x=a+b", "/spenden?x=a+b"),
+            ("%0Ax=1", "/privacy?%0Ax=1"), // CHANGES 5: roh = gueltiger Header, kein Panic
+        ] {
+            let page = if want.starts_with("/spenden") { "/spenden/" } else { "/privacy/" };
+            match resolve(page, qs) {
+                Err(ResolveErr::Redir(r)) => assert_eq!(loc(&r), want, "qs={qs}"),
+                _ => panic!("qs={qs}: erwartet 301"),
+            }
+        }
+    }
+
+    #[test]
+    fn redirect_falls_back_instead_of_panicking() {
+        // Verteidigungsebene: rohes Steuerzeichen im qs (post-URI-parse
+        // nicht erreichbar, aber die alte Zeile 150 panikte genau hier)
+        let r = redirect("/privacy", "\nx=1", true);
+        assert_eq!(r.status(), StatusCode::MOVED_PERMANENTLY);
+        assert!(!loc(&r).contains('\n'));
+    }
+
+    #[test]
+    fn known_family_and_unknown_page() {
+        assert_eq!(resolve("/privacy", "").unwrap().0, "privacy");
+        assert_eq!(resolve("/spenden", "").unwrap().0, "spenden");
+        assert!(matches!(resolve("/unbekannteseite", ""), Err(ResolveErr::NotFound)));
+        assert!(matches!(resolve("/unbekannt/", ""), Err(ResolveErr::NotFound)));
+    }
 }

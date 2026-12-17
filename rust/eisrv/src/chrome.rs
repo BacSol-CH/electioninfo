@@ -113,6 +113,7 @@ pub fn url(page: &str, params: &[(&str, &str)]) -> String {
 /// Port von `canonical_url()` fuer p mit optionalem Id-Wert (Query entfaellt,
 /// kanonisiert wird NUR Pfad+Id — wie PHP: `$_GET[$key]` aus dem aufgeloessten
 /// Request; Share-/Filter-Params bleiben draussen).
+#[allow(dead_code)] // Meilenstein 2 (Home/Votes) haengt die Canonical-Links an
 pub fn canonical_url(cfg: &Config, p: &str, id: Option<&str>) -> Option<String> {
     if p == "home" || p == "index" {
         return Some(format!("{}/", cfg.canonical_base));
@@ -180,7 +181,7 @@ pub fn pv_date_de(iso: &str) -> String {
 /// chrono-tz nutzt dieselbe IANA-Datenbank wie PHPs libxml2/timezonedb.
 pub fn sync_time_zurich(iso: &str) -> Option<String> {
     let naive = chrono::NaiveDateTime::parse_from_str(iso.get(0..19)?, "%Y-%m-%dT%H:%M:%S").ok()?;
-    let offset_secs: i32 = iso.get(19..).and_then(|r| parse_offset(r))?;
+    let offset_secs: i32 = iso.get(19..).and_then(parse_offset)?;
     let utc = (naive - chrono::Duration::seconds(offset_secs as i64)).and_utc();
     let zrh: chrono::DateTime<chrono_tz::Tz> =
         utc.with_timezone(&chrono_tz::Europe::Zurich);
