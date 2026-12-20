@@ -1,0 +1,431 @@
+[
+ {
+  "__metadata": {
+   "id": "https://ws.parlament.ch/OData.svc/Resolution(ID=guid'658ffaec-c55d-462c-a566-0001a989535f',Language='DE')",
+   "uri": "https://ws.parlament.ch/OData.svc/Resolution(ID=guid'658ffaec-c55d-462c-a566-0001a989535f',Language='DE')",
+   "type": "itsystems.Pd.DataServices.DataModel.Resolution"
+  },
+  "Bills": {
+   "__metadata": {
+    "id": "https://ws.parlament.ch/OData.svc/Bill(ID=guid'7ce796ff-e13f-4de2-873f-f33e467a4393',Language='DE')",
+    "uri": "https://ws.parlament.ch/OData.svc/Bill(ID=guid'7ce796ff-e13f-4de2-873f-f33e467a4393',Language='DE')",
+    "type": "itsystems.Pd.DataServices.DataModel.Bill"
+   },
+   "Businesses": {
+    "__deferred": {
+     "uri": "https://ws.parlament.ch/OData.svc/Bill(ID=guid'7ce796ff-e13f-4de2-873f-f33e467a4393',Language='DE')/Businesses"
+    }
+   },
+   "BillStates": {
+    "__deferred": {
+     "uri": "https://ws.parlament.ch/OData.svc/Bill(ID=guid'7ce796ff-e13f-4de2-873f-f33e467a4393',Language='DE')/BillStates"
+    }
+   },
+   "BillLinks": {
+    "__deferred": {
+     "uri": "https://ws.parlament.ch/OData.svc/Bill(ID=guid'7ce796ff-e13f-4de2-873f-f33e467a4393',Language='DE')/BillLinks"
+    }
+   },
+   "Objectives": {
+    "__deferred": {
+     "uri": "https://ws.parlament.ch/OData.svc/Bill(ID=guid'7ce796ff-e13f-4de2-873f-f33e467a4393',Language='DE')/Objectives"
+    }
+   },
+   "Preconsultations": {
+    "__deferred": {
+     "uri": "https://ws.parlament.ch/OData.svc/Bill(ID=guid'7ce796ff-e13f-4de2-873f-f33e467a4393',Language='DE')/Preconsultations"
+    }
+   },
+   "Resolutions": {
+    "__deferred": {
+     "uri": "https://ws.parlament.ch/OData.svc/Bill(ID=guid'7ce796ff-e13f-4de2-873f-f33e467a4393',Language='DE')/Resolutions"
+    }
+   },
+   "Rapporteurs": {
+    "__deferred": {
+     "uri": "https://ws.parlament.ch/OData.svc/Bill(ID=guid'7ce796ff-e13f-4de2-873f-f33e467a4393',Language='DE')/Rapporteurs"
+    }
+   },
+   "ID": "7ce796ff-e13f-4de2-873f-f33e467a4393",
+   "Language": "DE",
+   "IdBusiness": "e9031981-ab5d-410f-9326-5d67f20c635b",
+   "BusinessNumber": 19940007,
+   "BusinessShortNumber": "94.007",
+   "BusinessType": 1,
+   "BusinessTypeName": "Geschäft des Bundesrates",
+   "BusinessTypeAbbreviation": "BRG",
+   "Title": "Aussenwirtschaftspolitik 93/1+2",
+   "BillNumber": 4,
+   "BillType": null,
+   "BillTypeName": null,
+   "BusinessStatus": 229,
+   "BusinessStatusText": "Erledigt",
+   "BusinessStatusDate": "/Date(758937600000)/",
+   "Modified": "/Date(1779240750787)/",
+   "SubmissionDate": "/Date(758937600000)/"
+  },
+  "ID": "658ffaec-c55d-462c-a566-0001a989535f",
+  "Language": "DE",
+  "ResolutionNumber": 2,
+  "ResolutionDate": "/Date(763862400000)/",
+  "ResolutionId": 3,
+  "ResolutionText": "Zustimmung",
+  "Council": 2,
+  "CouncilName": "Ständerat",
+  "Category": 3,
+  "CategoryName": "Normal",
+  "CommitteeType": null,
+  "CommitteeName": null,
+  "Modified": "/Date(1779240750783)/",
+  "IdBill": "7ce796ff-e13f-4de2-873f-f33e467a4393",
+  "CouncilAbbreviation": "SR",
+  "CommitteeAbbreviation": null,
+  "CommitteeAbbreviation1": null,
+  "CommitteeAbbreviation2": null,
+  "Committee": null
+ },
+ {
+  "__metadata": {
+   "id": "https://ws.parlament.ch/OData.svc/Resolution(ID=guid'382c04ae-2625-4e9c-b5c9-018518c05380',Language='DE')",
+   "uri": "https://ws.parlament.ch/OData.svc/Resolution(ID=guid'382c04ae-2625-4e9c-b5c9-018518c05380',Language='DE')",
+   "type": "itsystems.Pd.DataServices.DataModel.Resolution"
+  },
+  "Bills": {
+   "__metadata": {
+    "id": "https://ws.parlament.ch/OData.svc/Bill(ID=guid'7fce6331-ecf4-4d94-a5c7-9bacbb6db85f',Language='DE')",
+    "uri": "https://ws.parlament.ch/OData.svc/Bill(ID=guid'7fce6331-ecf4-4d94-a5c7-9bacbb6db85f',Language='DE')",
+    "type": "itsystems.Pd.DataServices.DataModel.Bill"
+   },
+   "Businesses": {
+    "__deferred": {
+     "uri": "https://ws.parlament.ch/OData.svc/Bill(ID=guid'7fce6331-ecf4-4d94-a5c7-9bacbb6db85f',Language='DE')/Businesses"
+    }
+   },
+   "BillStates": {
+    "__deferred": {
+     "uri": "https://ws.parlament.ch/OData.svc/Bill(ID=guid'7fce6331-ecf4-4d94-a5c7-9bacbb6db85f',Language='DE')/BillStates"
+    }
+   },
+   "BillLinks": {
+    "__deferred": {
+     "uri": "https://ws.parlament.ch/OData.svc/Bill(ID=guid'7fce6331-ecf4-4d94-a5c7-9bacbb6db85f',Language='DE')/BillLinks"
+    }
+   },
+   "Objectives": {
+    "__deferred": {
+     "uri": "https://ws.parlament.ch/OData.svc/Bill(ID=guid'7fce6331-ecf4-4d94-a5c7-9bacbb6db85f',Language='DE')/Objectives"
+    }
+   },
+   "Preconsultations": {
+    "__deferred": {
+     "uri": "https://ws.parlament.ch/OData.svc/Bill(ID=guid'7fce6331-ecf4-4d94-a5c7-9bacbb6db85f',Language='DE')/Preconsultations"
+    }
+   },
+   "Resolutions": {
+    "__deferred": {
+     "uri": "https://ws.parlament.ch/OData.svc/Bill(ID=guid'7fce6331-ecf4-4d94-a5c7-9bacbb6db85f',Language='DE')/Resolutions"
+    }
+   },
+   "Rapporteurs": {
+    "__deferred": {
+     "uri": "https://ws.parlament.ch/OData.svc/Bill(ID=guid'7fce6331-ecf4-4d94-a5c7-9bacbb6db85f',Language='DE')/Rapporteurs"
+    }
+   },
+   "ID": "7fce6331-ecf4-4d94-a5c7-9bacbb6db85f",
+   "Language": "DE",
+   "IdBusiness": "baaa4a73-3a87-4112-a550-103f2090be71",
+   "BusinessNumber": 20043723,
+   "BusinessShortNumber": "04.3723",
+   "BusinessType": 5,
+   "BusinessTypeName": "Motion",
+   "BusinessTypeAbbreviation": "Mo.",
+   "Title": "Bundesanhörung bei Grossvorhaben",
+   "BillNumber": 0,
+   "BillType": null,
+   "BillTypeName": null,
+   "BusinessStatus": 229,
+   "BusinessStatusText": "Erledigt",
+   "BusinessStatusDate": "/Date(1142499319040)/",
+   "Modified": "/Date(1690496116213)/",
+   "SubmissionDate": "/Date(1103155200000)/"
+  },
+  "ID": "382c04ae-2625-4e9c-b5c9-018518c05380",
+  "Language": "DE",
+  "ResolutionNumber": 1,
+  "ResolutionDate": "/Date(1142467200000)/",
+  "ResolutionId": 17,
+  "ResolutionText": "Zurückgezogen",
+  "Council": 2,
+  "CouncilName": "Ständerat",
+  "Category": 5,
+  "CategoryName": "Adm",
+  "CommitteeType": null,
+  "CommitteeName": null,
+  "Modified": "/Date(1690496116210)/",
+  "IdBill": "7fce6331-ecf4-4d94-a5c7-9bacbb6db85f",
+  "CouncilAbbreviation": "SR",
+  "CommitteeAbbreviation": null,
+  "CommitteeAbbreviation1": null,
+  "CommitteeAbbreviation2": null,
+  "Committee": null
+ },
+ {
+  "__metadata": {
+   "id": "https://ws.parlament.ch/OData.svc/Resolution(ID=guid'e35fc35f-2898-4eed-8418-08679c24eedd',Language='DE')",
+   "uri": "https://ws.parlament.ch/OData.svc/Resolution(ID=guid'e35fc35f-2898-4eed-8418-08679c24eedd',Language='DE')",
+   "type": "itsystems.Pd.DataServices.DataModel.Resolution"
+  },
+  "Bills": {
+   "__metadata": {
+    "id": "https://ws.parlament.ch/OData.svc/Bill(ID=guid'24b2e263-9376-4e41-8c71-af42010eab3b',Language='DE')",
+    "uri": "https://ws.parlament.ch/OData.svc/Bill(ID=guid'24b2e263-9376-4e41-8c71-af42010eab3b',Language='DE')",
+    "type": "itsystems.Pd.DataServices.DataModel.Bill"
+   },
+   "Businesses": {
+    "__deferred": {
+     "uri": "https://ws.parlament.ch/OData.svc/Bill(ID=guid'24b2e263-9376-4e41-8c71-af42010eab3b',Language='DE')/Businesses"
+    }
+   },
+   "BillStates": {
+    "__deferred": {
+     "uri": "https://ws.parlament.ch/OData.svc/Bill(ID=guid'24b2e263-9376-4e41-8c71-af42010eab3b',Language='DE')/BillStates"
+    }
+   },
+   "BillLinks": {
+    "__deferred": {
+     "uri": "https://ws.parlament.ch/OData.svc/Bill(ID=guid'24b2e263-9376-4e41-8c71-af42010eab3b',Language='DE')/BillLinks"
+    }
+   },
+   "Objectives": {
+    "__deferred": {
+     "uri": "https://ws.parlament.ch/OData.svc/Bill(ID=guid'24b2e263-9376-4e41-8c71-af42010eab3b',Language='DE')/Objectives"
+    }
+   },
+   "Preconsultations": {
+    "__deferred": {
+     "uri": "https://ws.parlament.ch/OData.svc/Bill(ID=guid'24b2e263-9376-4e41-8c71-af42010eab3b',Language='DE')/Preconsultations"
+    }
+   },
+   "Resolutions": {
+    "__deferred": {
+     "uri": "https://ws.parlament.ch/OData.svc/Bill(ID=guid'24b2e263-9376-4e41-8c71-af42010eab3b',Language='DE')/Resolutions"
+    }
+   },
+   "Rapporteurs": {
+    "__deferred": {
+     "uri": "https://ws.parlament.ch/OData.svc/Bill(ID=guid'24b2e263-9376-4e41-8c71-af42010eab3b',Language='DE')/Rapporteurs"
+    }
+   },
+   "ID": "24b2e263-9376-4e41-8c71-af42010eab3b",
+   "Language": "DE",
+   "IdBusiness": "324357ab-c4d4-4ef2-a0ab-aefc00b0a0df",
+   "BusinessNumber": 20220061,
+   "BusinessShortNumber": "22.061",
+   "BusinessType": 1,
+   "BusinessTypeName": "Geschäft des Bundesrates",
+   "BusinessTypeAbbreviation": "BRG",
+   "Title": "CO2-Gesetz für die Zeit nach 2024. Revision ",
+   "BillNumber": 1,
+   "BillType": 6,
+   "BillTypeName": "Bundesgesetz",
+   "BusinessStatus": 229,
+   "BusinessStatusText": "Erledigt",
+   "BusinessStatusDate": "/Date(1710502770000)/",
+   "Modified": "/Date(1770754773337)/",
+   "SubmissionDate": "/Date(1663286400000)/"
+  },
+  "ID": "e35fc35f-2898-4eed-8418-08679c24eedd",
+  "Language": "DE",
+  "ResolutionNumber": 9,
+  "ResolutionDate": "/Date(1695600000000)/",
+  "ResolutionId": 91,
+  "ResolutionText": "Beginn der Debatte",
+  "Council": 2,
+  "CouncilName": "Ständerat",
+  "Category": 8,
+  "CategoryName": "Deskription",
+  "CommitteeType": null,
+  "CommitteeName": null,
+  "Modified": "/Date(1770754773250)/",
+  "IdBill": "24b2e263-9376-4e41-8c71-af42010eab3b",
+  "CouncilAbbreviation": "SR",
+  "CommitteeAbbreviation": null,
+  "CommitteeAbbreviation1": null,
+  "CommitteeAbbreviation2": null,
+  "Committee": null
+ },
+ {
+  "__metadata": {
+   "id": "https://ws.parlament.ch/OData.svc/Resolution(ID=guid'c33d3bdf-7eee-4777-a21a-5408475f5b4d',Language='DE')",
+   "uri": "https://ws.parlament.ch/OData.svc/Resolution(ID=guid'c33d3bdf-7eee-4777-a21a-5408475f5b4d',Language='DE')",
+   "type": "itsystems.Pd.DataServices.DataModel.Resolution"
+  },
+  "Bills": {
+   "__metadata": {
+    "id": "https://ws.parlament.ch/OData.svc/Bill(ID=guid'100cbbd4-64a0-4045-be15-eb07211f340f',Language='DE')",
+    "uri": "https://ws.parlament.ch/OData.svc/Bill(ID=guid'100cbbd4-64a0-4045-be15-eb07211f340f',Language='DE')",
+    "type": "itsystems.Pd.DataServices.DataModel.Bill"
+   },
+   "Businesses": {
+    "__deferred": {
+     "uri": "https://ws.parlament.ch/OData.svc/Bill(ID=guid'100cbbd4-64a0-4045-be15-eb07211f340f',Language='DE')/Businesses"
+    }
+   },
+   "BillStates": {
+    "__deferred": {
+     "uri": "https://ws.parlament.ch/OData.svc/Bill(ID=guid'100cbbd4-64a0-4045-be15-eb07211f340f',Language='DE')/BillStates"
+    }
+   },
+   "BillLinks": {
+    "__deferred": {
+     "uri": "https://ws.parlament.ch/OData.svc/Bill(ID=guid'100cbbd4-64a0-4045-be15-eb07211f340f',Language='DE')/BillLinks"
+    }
+   },
+   "Objectives": {
+    "__deferred": {
+     "uri": "https://ws.parlament.ch/OData.svc/Bill(ID=guid'100cbbd4-64a0-4045-be15-eb07211f340f',Language='DE')/Objectives"
+    }
+   },
+   "Preconsultations": {
+    "__deferred": {
+     "uri": "https://ws.parlament.ch/OData.svc/Bill(ID=guid'100cbbd4-64a0-4045-be15-eb07211f340f',Language='DE')/Preconsultations"
+    }
+   },
+   "Resolutions": {
+    "__deferred": {
+     "uri": "https://ws.parlament.ch/OData.svc/Bill(ID=guid'100cbbd4-64a0-4045-be15-eb07211f340f',Language='DE')/Resolutions"
+    }
+   },
+   "Rapporteurs": {
+    "__deferred": {
+     "uri": "https://ws.parlament.ch/OData.svc/Bill(ID=guid'100cbbd4-64a0-4045-be15-eb07211f340f',Language='DE')/Rapporteurs"
+    }
+   },
+   "ID": "100cbbd4-64a0-4045-be15-eb07211f340f",
+   "Language": "DE",
+   "IdBusiness": "b7abf558-61c0-4a80-8e78-f6f3eb4a547d",
+   "BusinessNumber": 20242047,
+   "BusinessShortNumber": "24.2047",
+   "BusinessType": 10,
+   "BusinessTypeName": "Petition",
+   "BusinessTypeAbbreviation": "Pet.",
+   "Title": "Für eine bessere Bahnanbindung ans Ausland - Förderungsgelder freigeben",
+   "BillNumber": 0,
+   "BillType": null,
+   "BillTypeName": null,
+   "BusinessStatus": 229,
+   "BusinessStatusText": "Erledigt",
+   "BusinessStatusDate": "/Date(1781860726000)/",
+   "Modified": "/Date(1781860741033)/",
+   "SubmissionDate": "/Date(1733788800000)/"
+  },
+  "ID": "c33d3bdf-7eee-4777-a21a-5408475f5b4d",
+  "Language": "DE",
+  "ResolutionNumber": 2,
+  "ResolutionDate": "/Date(1773878400000)/",
+  "ResolutionId": 51,
+  "ResolutionText": "Keine Folge gegeben",
+  "Council": 2,
+  "CouncilName": "Ständerat",
+  "Category": 3,
+  "CategoryName": "Normal",
+  "CommitteeType": null,
+  "CommitteeName": null,
+  "Modified": "/Date(1781860741030)/",
+  "IdBill": "100cbbd4-64a0-4045-be15-eb07211f340f",
+  "CouncilAbbreviation": "SR",
+  "CommitteeAbbreviation": null,
+  "CommitteeAbbreviation1": null,
+  "CommitteeAbbreviation2": null,
+  "Committee": null
+ },
+ {
+  "__metadata": {
+   "id": "https://ws.parlament.ch/OData.svc/Resolution(ID=guid'c33d3bdf-7eee-4777-a21a-5408475f5b4d',Language='DE')",
+   "uri": "https://ws.parlament.ch/OData.svc/Resolution(ID=guid'c33d3bdf-7eee-4777-a21a-5408475f5b4d',Language='DE')",
+   "type": "itsystems.Pd.DataServices.DataModel.Resolution"
+  },
+  "Bills": {
+   "results": [
+    {
+     "__metadata": {
+      "id": "https://ws.parlament.ch/OData.svc/Bill(ID=guid'100cbbd4-64a0-4045-be15-eb07211f340f',Language='DE')",
+      "uri": "https://ws.parlament.ch/OData.svc/Bill(ID=guid'100cbbd4-64a0-4045-be15-eb07211f340f',Language='DE')",
+      "type": "itsystems.Pd.DataServices.DataModel.Bill"
+     },
+     "Businesses": {
+      "__deferred": {
+       "uri": "https://ws.parlament.ch/OData.svc/Bill(ID=guid'100cbbd4-64a0-4045-be15-eb07211f340f',Language='DE')/Businesses"
+      }
+     },
+     "BillStates": {
+      "__deferred": {
+       "uri": "https://ws.parlament.ch/OData.svc/Bill(ID=guid'100cbbd4-64a0-4045-be15-eb07211f340f',Language='DE')/BillStates"
+      }
+     },
+     "BillLinks": {
+      "__deferred": {
+       "uri": "https://ws.parlament.ch/OData.svc/Bill(ID=guid'100cbbd4-64a0-4045-be15-eb07211f340f',Language='DE')/BillLinks"
+      }
+     },
+     "Objectives": {
+      "__deferred": {
+       "uri": "https://ws.parlament.ch/OData.svc/Bill(ID=guid'100cbbd4-64a0-4045-be15-eb07211f340f',Language='DE')/Objectives"
+      }
+     },
+     "Preconsultations": {
+      "__deferred": {
+       "uri": "https://ws.parlament.ch/OData.svc/Bill(ID=guid'100cbbd4-64a0-4045-be15-eb07211f340f',Language='DE')/Preconsultations"
+      }
+     },
+     "Resolutions": {
+      "__deferred": {
+       "uri": "https://ws.parlament.ch/OData.svc/Bill(ID=guid'100cbbd4-64a0-4045-be15-eb07211f340f',Language='DE')/Resolutions"
+      }
+     },
+     "Rapporteurs": {
+      "__deferred": {
+       "uri": "https://ws.parlament.ch/OData.svc/Bill(ID=guid'100cbbd4-64a0-4045-be15-eb07211f340f',Language='DE')/Rapporteurs"
+      }
+     },
+     "ID": "100cbbd4-64a0-4045-be15-eb07211f340f",
+     "Language": "DE",
+     "IdBusiness": "b7abf558-61c0-4a80-8e78-f6f3eb4a547d",
+     "BusinessNumber": 20242047,
+     "BusinessShortNumber": "24.2047",
+     "BusinessType": 10,
+     "BusinessTypeName": "Petition",
+     "BusinessTypeAbbreviation": "Pet.",
+     "Title": "Für eine bessere Bahnanbindung ans Ausland - Förderungsgelder freigeben",
+     "BillNumber": 0,
+     "BillType": null,
+     "BillTypeName": null,
+     "BusinessStatus": 229,
+     "BusinessStatusText": "Erledigt",
+     "BusinessStatusDate": "/Date(1781860726000)/",
+     "Modified": "/Date(1781860741033)/",
+     "SubmissionDate": "/Date(1733788800000)/"
+    }
+   ]
+  },
+  "ID": "c33d3bdf-7eee-4777-a21a-5408475f5b4d",
+  "Language": "DE",
+  "ResolutionNumber": 2,
+  "ResolutionDate": "/Date(1023926400000)/",
+  "ResolutionId": 51,
+  "ResolutionText": "Keine Folge gegeben",
+  "Council": 2,
+  "CouncilName": "Ständerat",
+  "Category": 3,
+  "CategoryName": "Normal",
+  "CommitteeType": null,
+  "CommitteeName": null,
+  "Modified": "/Date(1781860741030)/",
+  "IdBill": "100cbbd4-64a0-4045-be15-eb07211f340f",
+  "CouncilAbbreviation": "SR",
+  "CommitteeAbbreviation": null,
+  "CommitteeAbbreviation1": null,
+  "CommitteeAbbreviation2": null,
+  "Committee": null
+ }
+]
