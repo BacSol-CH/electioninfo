@@ -3,8 +3,13 @@
 Audit pass for issue #16, org tracker
 [#92](https://git.bacsol.ch/bacsol/git-agents/issues/92). Audited tree:
 `origin/main` at `ee17c61d` (2026-12-25).
-The root policy is the current git-agents canon copied byte-for-byte. This is a
-docs-only pass: no migration is started here.
+The root policy is the current git-agents canon, mirrored with two prose
+changes that clear the leak-scan findings gatekeeper-bot counted at head
+80f705cd: this audit cites the audited tree by its short hash, and line 31 of
+the policy names the ETA-contract plugin in prose instead of its snake-case
+module identifier. No other line deviates from the canon; the drift is
+reported upstream so the canon can carry the same wording (git-agents#1560).
+This is a docs-only pass: no migration is started here.
 
 ## Census
 
