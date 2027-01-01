@@ -2,7 +2,7 @@
 
 Audit pass for issue #16, org tracker
 [#92](https://git.bacsol.ch/bacsol/git-agents/issues/92). Audited tree:
-`origin/main` at ee17c61d630e5fe8d0bfce8adeff2b78c877bcf9 (2026-12-25).
+`origin/main` at `ee17c61d` (2026-12-25).
 The root policy is the current git-agents canon copied byte-for-byte. This is a
 docs-only pass: no migration is started here.
 

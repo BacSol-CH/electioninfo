@@ -28,7 +28,7 @@ forks. But for every project of our own."
 
 Tracked in git-agents#943 with per-repo cards: git-agents#945 (wake pipeline),
 code-graph#30, electioninfo#1, bacsol-site#1. Next in line: traegersystem,
-eta_contract (git-agents plugin), categorizer-training, kalkulator, wiki-frontend, wiki-generation,
+the git-agents ETA-contract plugin, categorizer-training, kalkulator, wiki-frontend, wiki-generation,
 agent-frontend, albatross-play, einkaufsapp FFI. Already compliant: agentos,
 kg-intake, eval-harness, usbkeeper, day-trading, agent-harness.
 
